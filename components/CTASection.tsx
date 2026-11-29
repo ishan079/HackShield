@@ -5,6 +5,7 @@ import { motion, Variants } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
+import { BUTTON_TAP, DURATIONS, EASE_OUT } from '@/lib/motion'
 
 const styles: Record<string, CSSProperties> = {
   section: {
@@ -32,7 +33,7 @@ const styles: Record<string, CSSProperties> = {
     fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)',
     fontWeight: 700,
     color: 'var(--text-primary)',
-    lineHeight: 1.2,
+    lineHeight: 1.15,
     letterSpacing: '-0.02em',
     margin: 0,
   },
@@ -42,8 +43,9 @@ const styles: Record<string, CSSProperties> = {
   subtext: {
     fontSize: 'clamp(0.92rem, 1.5vw, 1.05rem)',
     color: 'var(--text-secondary)',
-    lineHeight: 1.55,
+    lineHeight: 1.6,
     maxWidth: '560px',
+    fontWeight: 400,
     margin: 0,
   },
   buttonGroup: {
@@ -51,26 +53,29 @@ const styles: Record<string, CSSProperties> = {
     flexWrap: 'wrap',
     gap: '12px',
     justifyContent: 'center',
-    marginTop: '6px',
+    alignItems: 'center',
+    marginTop: '8px',
   },
   buttonBase: {
     display: 'inline-flex',
     alignItems: 'center',
     gap: '8px',
-    padding: '11px 26px',
+    padding: '12px 26px',
     borderRadius: '50px',
     fontSize: '0.94rem',
-    fontWeight: 600,
+    fontWeight: 700,
     textDecoration: 'none',
     cursor: 'pointer',
-    transition: 'all 0.3s ease',
+    transition: 'all 0.24s cubic-bezier(0.16, 1, 0.3, 1)',
     letterSpacing: '0.01em',
   },
   primaryButton: {
     background: 'var(--accent)',
     color: '#ffffff',
     border: 'none',
-    boxShadow: '0 4px 24px var(--accent-glow)',
+    padding: '15px 34px',
+    fontSize: '1.02rem',
+    boxShadow: '0 6px 26px var(--accent-glow)',
     fontWeight: 700,
   },
   outlinedButton: {
@@ -102,20 +107,20 @@ const containerVariants: Variants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.15,
-      delayChildren: 0.1,
+      staggerChildren: DURATIONS.staggerDetail,
+      delayChildren: 0.05,
     },
   },
 }
 
 const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 30 },
+  hidden: { opacity: 0, y: 18 },
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.6,
-      ease: [0.25, 0.46, 0.45, 0.94],
+      duration: DURATIONS.sectionEnter,
+      ease: EASE_OUT,
     },
   },
 }
@@ -141,16 +146,17 @@ export default function CTASection() {
           </motion.h2>
 
           <motion.p style={styles.subtext} variants={itemVariants}>
-            Join HackShield today and be part of IIT Patna&apos;s most active
+            Join HackShield today and be part of IIT Patna’s most active
             cybersecurity community.
           </motion.p>
 
           <motion.div style={styles.buttonGroup} variants={itemVariants}>
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
+            <motion.div whileHover={{ scale: 1.02 }} whileTap={BUTTON_TAP}>
               <a
                 href="https://chat.whatsapp.com/Kk4EPaNeHkp8oNQZ8O0ZR7"
                 target="_blank"
                 rel="noopener noreferrer"
+                className="hs-pressable"
                 style={{
                   ...styles.buttonBase,
                   ...styles.primaryButton,
@@ -158,23 +164,25 @@ export default function CTASection() {
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.boxShadow =
-                    '0 6px 32px var(--accent-glow)'
+                    '0 8px 32px var(--accent-glow)'
                   e.currentTarget.style.background = 'var(--accent-hover)'
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.boxShadow =
-                    '0 4px 24px var(--accent-glow)'
+                    '0 6px 26px var(--accent-glow)'
                   e.currentTarget.style.background = 'var(--accent)'
                 }}
               >
                 Join the Community
-                <ArrowUpRight size={18} strokeWidth={2.5} />
+                <ArrowUpRight size={19} strokeWidth={2.5} />
               </a>
             </motion.div>
 
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
+            <motion.div whileHover={{ scale: 1.02 }} whileTap={BUTTON_TAP}>
               <Link
                 href="/ctf"
+                transitionTypes={['nav-forward']}
+                className="hs-pressable"
                 style={{
                   ...styles.buttonBase,
                   ...styles.outlinedButton,

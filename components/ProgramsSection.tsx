@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
+import { DURATIONS, EASE_OUT } from '@/lib/motion'
 import { ProgramCardItem } from '@/types'
 
 const programs: ProgramCardItem[] = [
@@ -53,9 +54,9 @@ export default function ProgramsSection() {
       }}
     >
       <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 }}
-        transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+        initial={{ opacity: 0, y: 24 }}
+        animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
+        transition={{ duration: DURATIONS.sectionEnter, ease: EASE_OUT }}
         style={{
           display: 'flex',
           flexWrap: 'wrap',
@@ -103,7 +104,7 @@ export default function ProgramsSection() {
               fontSize: 'clamp(2.4rem, 4.4vw, 3.6rem)',
               fontWeight: 800,
               color: 'var(--text-primary)',
-              lineHeight: 1.12,
+              lineHeight: 1.1,
               letterSpacing: '-0.03em',
               margin: 0,
             }}
@@ -134,6 +135,7 @@ export default function ProgramsSection() {
               fontSize: '1rem',
               lineHeight: 1.7,
               color: 'var(--text-secondary)',
+              fontWeight: 400,
               margin: 0,
             }}
           >
@@ -154,12 +156,12 @@ export default function ProgramsSection() {
         {programs.map((p, idx) => (
           <motion.div
             key={p.index}
-            initial={{ opacity: 0, y: 45 }}
-            animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 45 }}
+            initial={{ opacity: 0, y: 24 }}
+            animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
             transition={{
-              duration: 0.65,
-              delay: idx * 0.12,
-              ease: [0.16, 1, 0.3, 1],
+              duration: DURATIONS.sectionEnter,
+              delay: idx * 0.04,
+              ease: EASE_OUT,
             }}
             style={{
               position: 'relative',
@@ -176,7 +178,7 @@ export default function ProgramsSection() {
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
-              transition: 'all 0.32s cubic-bezier(0.16, 1, 0.3, 1)',
+              transition: 'all 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.30)'
@@ -205,6 +207,7 @@ export default function ProgramsSection() {
 
             <div>
               <div
+                className="hs-tabular"
                 style={{
                   fontFamily: 'var(--font-mono)',
                   fontSize: '0.88rem',
@@ -225,6 +228,7 @@ export default function ProgramsSection() {
                   color: 'var(--text-primary)',
                   margin: '0 0 6px 0',
                   letterSpacing: '-0.01em',
+                  lineHeight: 1.2,
                 }}
               >
                 {p.title}
@@ -235,18 +239,20 @@ export default function ProgramsSection() {
                   fontFamily: 'var(--font-sans)',
                   fontSize: '0.85rem',
                   color: 'var(--text-muted)',
-                  marginBottom: '18px',
+                  marginBottom: '16px',
                 }}
               >
                 {p.duration}
               </div>
 
               <p
+                className="hs-line-clamp-3 hs-narrow-prose"
                 style={{
                   fontFamily: 'var(--font-sans)',
                   fontSize: '0.94rem',
                   lineHeight: 1.65,
                   color: 'var(--text-secondary)',
+                  fontWeight: 400,
                   margin: '0 0 28px 0',
                 }}
               >

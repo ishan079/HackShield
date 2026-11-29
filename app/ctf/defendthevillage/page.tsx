@@ -159,8 +159,8 @@ const EVENT_TIMELINE = [
   },
   {
     step: '02',
-    title: 'Arena Opens Dec 14',
-    desc: 'At 12:00 IST, 40+ bespoke challenges unlock simultaneously across all nine domains.',
+    title: 'Arena Opens Dec 12',
+    desc: 'At 5:00 PM IST, 40+ bespoke challenges unlock simultaneously across all nine domains.',
   },
   {
     step: '03',
@@ -258,7 +258,7 @@ export default function MinecraftCTFPage() {
   const backdropX = useTransform(smoothX, [-0.5, 0.5], [9, -9])
   const backdropY = useTransform(smoothY, [-0.5, 0.5], [7, -7])
 
-  const targetDate = new Date('2026-12-14T12:00:00+05:30').getTime()
+  const targetDate = new Date('2026-12-12T17:00:00+05:30').getTime()
 
   const calculateTimeLeft = () => {
     const difference = targetDate - Date.now()
@@ -445,7 +445,7 @@ export default function MinecraftCTFPage() {
           >
             <div className="mc-hero-strip-item">
               <span className="mc-hero-strip-label">Launch Date</span>
-              <span className="mc-hero-strip-value">December 14, 2026</span>
+              <span className="mc-hero-strip-value">December 12, 2026</span>
             </div>
             <div className="mc-hero-strip-item">
               <span className="mc-hero-strip-label">Format &amp; Duration</span>
@@ -510,7 +510,7 @@ export default function MinecraftCTFPage() {
                 <div className="mc-spec-grid">
                   <div className="mc-spec-item">
                     <Calendar size={16} color="#7dd3fc" aria-hidden="true" />
-                    <span>December 14, 2026 · 12:00 IST</span>
+                    <span>December 12, 2026 · 5:00 PM IST</span>
                   </div>
                   <div className="mc-spec-item">
                     <Clock size={16} color="#38bdf8" aria-hidden="true" />

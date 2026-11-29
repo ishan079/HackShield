@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
+import { DURATIONS, EASE_OUT } from '@/lib/motion'
 import { PillarItem } from '@/types'
 
 const pillars: PillarItem[] = [
@@ -113,12 +114,12 @@ export default function Pillars() {
         {pillars.map((item, idx) => (
           <motion.div
             key={item.title}
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{
-              duration: 0.55,
-              delay: idx * 0.1,
-              ease: [0.16, 1, 0.3, 1],
+              duration: DURATIONS.sectionEnter,
+              delay: idx * 0.035,
+              ease: EASE_OUT,
             }}
             style={{
               padding: '16px 28px',
@@ -143,16 +144,19 @@ export default function Pillars() {
                 color: 'var(--text-primary)',
                 marginBottom: '8px',
                 letterSpacing: '-0.01em',
+                lineHeight: 1.2,
               }}
             >
               {item.title}
             </h3>
             <p
+              className="hs-narrow-prose"
               style={{
                 fontFamily: 'var(--font-sans)',
                 fontSize: '0.9rem',
-                lineHeight: 1.6,
+                lineHeight: 1.65,
                 color: 'var(--text-secondary)',
+                fontWeight: 400,
                 margin: 0,
                 maxWidth: '220px',
               }}

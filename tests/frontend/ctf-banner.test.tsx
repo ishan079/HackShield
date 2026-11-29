@@ -42,7 +42,7 @@ describe('Home page CTFBanner', () => {
     expect(bannerLink).toHaveAttribute('href', '/ctf/defendthevillage')
     expect(screen.getByRole('heading', { level: 2, name: /Defend The Village/i })).toBeInTheDocument()
     expect(bannerLink).toHaveTextContent('Explore Defend The Village')
-    expect(bannerLink).toHaveTextContent('Dec 14, 2026')
+    expect(bannerLink).toHaveTextContent('Dec 12, 2026')
     expect(bannerLink).toHaveTextContent('Teams of 1–4')
   })
 })

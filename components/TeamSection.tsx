@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
 import { User } from 'lucide-react'
+import BlurImage from '@/components/BlurImage'
+import { DURATIONS, EASE_OUT } from '@/lib/motion'
 import { TeamMember } from '@/types'
 
 export const teamMembers: TeamMember[] = [
@@ -124,7 +126,7 @@ function MemberAvatar({ member }: { member: TeamMember }) {
             }}
         >
             {showImage ? (
-                <img
+                <BlurImage
                     src={encodeURI(normalizedSrc)}
                     alt={member.name}
                     onError={() => setHasError(true)}
@@ -237,12 +239,12 @@ export default function TeamSection({ members = teamMembers }: { members?: TeamM
     const renderCard = (member: TeamMember, idx: number) => (
         <motion.div
             key={member.name}
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{
-                duration: 0.5,
-                delay: idx * 0.05,
-                ease: [0.16, 1, 0.3, 1],
+                duration: DURATIONS.sectionEnter,
+                delay: idx * 0.035,
+                ease: EASE_OUT,
             }}
             style={{
                 background: 'var(--bg-card)',
@@ -257,7 +259,7 @@ export default function TeamSection({ members = teamMembers }: { members?: TeamM
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
-                transition: 'all 0.32s cubic-bezier(0.16, 1, 0.3, 1)',
+                transition: 'all 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
                 width: '232px',
                 boxSizing: 'border-box',
                 flexShrink: 0,
@@ -287,7 +289,7 @@ export default function TeamSection({ members = teamMembers }: { members?: TeamM
                         fontWeight: 700,
                         color: 'var(--text-primary)',
                         margin: '0 0 3px 0',
-                        lineHeight: 1.25,
+                        lineHeight: 1.22,
                     }}
                 >
                     {member.name}
@@ -345,6 +347,7 @@ export default function TeamSection({ members = teamMembers }: { members?: TeamM
                             href={member.linkedin.startsWith('http') ? member.linkedin : `https://${member.linkedin.replace(/^\/\/\s*/, '').trim()}`}
                             target="_blank"
                             rel="noreferrer"
+                            className="hs-hit-slop"
                             style={{
                                 fontFamily: 'var(--font-sans)',
                                 fontSize: '0.74rem',
@@ -372,6 +375,7 @@ export default function TeamSection({ members = teamMembers }: { members?: TeamM
                             href={member.website.startsWith('http') ? member.website : `https://${member.website.trim()}`}
                             target="_blank"
                             rel="noreferrer"
+                            className="hs-hit-slop"
                             style={
                                 {
                                     fontFamily: 'var(--font-sans)',
@@ -413,9 +417,9 @@ export default function TeamSection({ members = teamMembers }: { members?: TeamM
             }
         >
             <motion.div
-                initial={{ opacity: 0, y: 24 }}
+                initial={{ opacity: 0, y: 18 }}
                 animate={inView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: DURATIONS.sectionEnter, ease: EASE_OUT }}
                 style={{ marginBottom: '40px' }}
             >
                 <div

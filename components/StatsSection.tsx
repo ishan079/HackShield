@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
+import { DURATIONS, EASE_OUT } from '@/lib/motion'
 import { StatItemType } from '@/types'
 
 const stats: StatItemType[] = [
@@ -12,7 +13,7 @@ const stats: StatItemType[] = [
   { value: 2, suffix: '+', label: 'Years of Excellence', sub: 'Founded at IIT Patna in 2024' },
 ]
 
-function useCounter(target: number, isInView: boolean, duration = 1800): number {
+function useCounter(target: number, isInView: boolean, duration = 1100): number {
   const [count, setCount] = useState(0)
   const hasAnimated = useRef(false)
 
@@ -20,7 +21,7 @@ function useCounter(target: number, isInView: boolean, duration = 1800): number 
     if (!isInView || hasAnimated.current) return
     hasAnimated.current = true
 
-    const steps = 50
+    const steps = 40
     const stepTime = duration / steps
     let step = 0
 
@@ -56,9 +57,13 @@ function StatItem({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.55, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
+      transition={{
+        duration: DURATIONS.sectionEnter,
+        delay: idx * DURATIONS.staggerRow,
+        ease: EASE_OUT,
+      }}
       style={{
         padding: '32px 28px',
         borderRight:
@@ -69,13 +74,14 @@ function StatItem({
       className="hs-stat-col"
     >
       <div
+        className="hs-tabular"
         style={{
           fontFamily: 'var(--font-mono)',
           fontSize: 'clamp(2.6rem, 4vw, 3.4rem)',
           fontWeight: 800,
           color: 'var(--text-primary)',
           lineHeight: 1,
-          marginBottom: '8px',
+          marginBottom: '10px',
           letterSpacing: '-0.03em',
           display: 'flex',
           alignItems: 'baseline',
@@ -93,17 +99,21 @@ function StatItem({
           fontFamily: 'var(--font-display)',
           fontSize: '1.02rem',
           fontWeight: 700,
+          lineHeight: 1.2,
           color: 'var(--text-primary)',
-          marginBottom: '4px',
+          marginBottom: '6px',
         }}
       >
         {item.label}
       </div>
 
       <div
+        className="hs-narrow-prose"
         style={{
           fontFamily: 'var(--font-sans)',
           fontSize: '0.84rem',
+          lineHeight: 1.5,
+          fontWeight: 400,
           color: 'var(--text-muted)',
         }}
       >

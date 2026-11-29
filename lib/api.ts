@@ -112,26 +112,42 @@ async function request<T>(
   }
 }
 
+export function createIdempotencyKey(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID()
+  }
+  return `hs_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
+}
+
 export const api = {
   getMiniSprints: () =>
     request<MiniSprintDto[]>(API_ENDPOINTS.miniSprints, { method: 'GET' }),
 
   registerMiniSprint: (
     sprintId: string,
-    payload: MiniSprintRegistrationRequest
+    payload: MiniSprintRegistrationRequest,
+    idempotencyKey: string = createIdempotencyKey()
   ) =>
     request<MiniSprintRegistrationDto>(
       API_ENDPOINTS.miniSprintRegistration(sprintId),
-      { method: 'POST', body: JSON.stringify(payload) }
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+        headers: { 'Idempotency-Key': idempotencyKey },
+      }
     ),
 
   getFlagshipStatus: () =>
     request<FlagshipStatusDto>(API_ENDPOINTS.flagshipStatus, { method: 'GET' }),
 
-  preRegisterFlagship: (payload: FlagshipRegistrationRequest) =>
+  preRegisterFlagship: (
+    payload: FlagshipRegistrationRequest,
+    idempotencyKey: string = createIdempotencyKey()
+  ) =>
     request<FlagshipRegistrationDto>(API_ENDPOINTS.flagshipRegistration, {
       method: 'POST',
       body: JSON.stringify(payload),
+      headers: { 'Idempotency-Key': idempotencyKey },
     }),
 
 
@@ -149,10 +165,14 @@ export const api = {
   getLiveStats: () =>
     request<LiveStatDto[]>(API_ENDPOINTS.liveStats, { method: 'GET' }),
 
-  applyProgram: (payload: ProgramApplicationRequest) =>
+  applyProgram: (
+    payload: ProgramApplicationRequest,
+    idempotencyKey: string = createIdempotencyKey()
+  ) =>
     request<ProgramApplicationDto>(API_ENDPOINTS.programApplication, {
       method: 'POST',
       body: JSON.stringify(payload),
+      headers: { 'Idempotency-Key': idempotencyKey },
     }),
 
   getResources: (params: ResourceQuery = {}) => {

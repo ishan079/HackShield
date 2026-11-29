@@ -78,7 +78,7 @@ export default function Footer() {
                 zIndex: 1,
                 background: 'var(--bg-secondary)',
                 borderTop: '1px solid var(--border-subtle)',
-                padding: '36px 0 0',
+                padding: '36px 0 calc(env(safe-area-inset-bottom, 0px) + 12px)',
                 fontFamily: 'inherit',
                 color: 'var(--text-secondary)',
                 fontSize: '14px',
@@ -148,6 +148,7 @@ export default function Footer() {
                                 fontSize: '13px',
                                 color: 'var(--text-muted)',
                                 lineHeight: 1.8,
+                                fontWeight: 400,
                             }}
                         >
                             Building the next generation of cybersecurity researchers, builders, and ethical hackers.
@@ -181,6 +182,8 @@ export default function Footer() {
                                 <li key={index}>
                                     <Link
                                         href={item.to}
+                                        transitionTypes={['nav-forward']}
+                                        className="hs-hit-slop"
                                         style={{
                                             color: 'var(--text-secondary)',
                                             textDecoration: 'none',
@@ -288,6 +291,7 @@ export default function Footer() {
                             <div>
                                 <a
                                     href="mailto:aayush_25s12res03@iitp.ac.in"
+                                    className="hs-hit-slop"
                                     style={{
                                         color: 'var(--text-secondary)',
                                         textDecoration: 'none',
@@ -308,6 +312,7 @@ export default function Footer() {
                             <div>
                                 <a
                                     href="mailto:yash_ua2504aih274@iitp.ac.in"
+                                    className="hs-hit-slop"
                                     style={{
                                         color: 'var(--text-secondary)',
                                         textDecoration: 'none',

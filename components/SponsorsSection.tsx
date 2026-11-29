@@ -37,6 +37,8 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
 import { Building2 } from 'lucide-react'
+import BlurImage from '@/components/BlurImage'
+import { DURATIONS, EASE_OUT } from '@/lib/motion'
 import { SponsorItem } from '@/types'
 import rawSponsorsData from '@/data/sponsors.json'
 
@@ -81,8 +83,7 @@ function SponsorItemView({ sponsor }: { sponsor: SponsorItem }) {
         className="hs-sponsor-logo-container"
       >
         {sponsor.logo && !imgError ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <BlurImage
             src={sponsor.logo}
             alt={sponsor.name}
             onError={() => setImgError(true)}
@@ -150,7 +151,7 @@ function SponsorItemView({ sponsor }: { sponsor: SponsorItem }) {
           href={sponsor.websiteUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="hs-sponsor-link"
+          className="hs-sponsor-link hs-pressable"
           aria-label={`Visit ${sponsor.name} website`}
           title={`Visit ${sponsor.name} website (${sponsor.websiteUrl})`}
         >
@@ -205,9 +206,9 @@ export default function SponsorsSection({
       }}
     >
       <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+        initial={{ opacity: 0, y: 20 }}
+        animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+        transition={{ duration: DURATIONS.sectionEnter, ease: EASE_OUT }}
         className="hs-sponsors-section-box"
       >
         {/* Section Heading */}
@@ -227,7 +228,7 @@ export default function SponsorsSection({
               fontSize: 'clamp(2rem, 3.6vw, 2.8rem)',
               fontWeight: 800,
               color: 'var(--text-primary)',
-              lineHeight: 1.15,
+              lineHeight: 1.12,
               letterSpacing: '-0.02em',
               margin: '0 0 10px',
             }}
@@ -260,12 +261,53 @@ export default function SponsorsSection({
           </div>
 
           <div className="hs-sponsors-grid" data-testid="current-sponsors-grid">
-            {currentSponsors.map((sponsor, idx) => (
-              <SponsorItemView
-                key={sponsor.id || `current-${idx}`}
-                sponsor={sponsor}
-              />
-            ))}
+            {currentSponsors.length > 0 ? (
+              currentSponsors.map((sponsor, idx) => (
+                <SponsorItemView
+                  key={sponsor.id || `current-${idx}`}
+                  sponsor={sponsor}
+                />
+              ))
+            ) : (
+              <div
+                style={{
+                  gridColumn: '1 / -1',
+                  textAlign: 'center',
+                  padding: '28px 20px',
+                  borderRadius: '18px',
+                  border: '1px dashed var(--border-strong)',
+                  background: 'var(--bg-surface)',
+                }}
+              >
+                <p
+                  style={{
+                    margin: '0 0 14px',
+                    color: 'var(--text-secondary)',
+                    fontWeight: 400,
+                  }}
+                >
+                  Open partnership slots are available for this semester’s CTF events.
+                </p>
+                <a
+                  href="mailto:aayush_25s12res03@iitp.ac.in?subject=HackShield%20Sponsorship%20Inquiry"
+                  className="hs-pressable"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    padding: '10px 20px',
+                    borderRadius: '9999px',
+                    background: 'var(--accent)',
+                    color: '#ffffff',
+                    fontWeight: 700,
+                    fontSize: '0.88rem',
+                    textDecoration: 'none',
+                  }}
+                >
+                  Become a Sponsor ↗
+                </a>
+              </div>
+            )}
           </div>
         </div>
 

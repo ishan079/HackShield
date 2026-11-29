@@ -5,6 +5,7 @@ import { motion } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
 import { Cpu, Lock, Sparkles, Terminal, Users } from 'lucide-react'
 import TeamSection from '@/components/TeamSection'
+import { DURATIONS, EASE_OUT } from '@/lib/motion'
 
 export default function AboutPage() {
     useEffect(() => {
@@ -34,12 +35,12 @@ export default function AboutPage() {
         {
             icon: <Lock size={24} color="var(--accent)" />,
             title: 'Responsible & Ethical',
-            desc: 'With great hacking power comes great responsibility. Every lab and workshop stays within ethical boundaries, because breaking rules isn\'t the goal breaking vulnerabilities is. White-hat mindset, from day one.',
+            desc: 'With great hacking power comes great responsibility. Every lab and workshop stays within ethical boundaries, because breaking rules isn’t the goal — breaking vulnerabilities is. White-hat mindset, from day one.',
         },
         {
             icon: <Cpu size={24} color="var(--accent)" />,
             title: 'Systems-Level Thinking',
-            desc: 'From logic gates to cloud orchestration, we explore every layer of the stack. No blindly running scripts or scanners —understand what\'s happening under the hood, then make your move.',
+            desc: 'From logic gates to cloud orchestration, we explore every layer of the stack. No blindly running scripts or scanners — understand what’s happening under the hood, then make your move.',
         },
     ]
 
@@ -59,9 +60,9 @@ export default function AboutPage() {
             <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 24px' }}>
                 <motion.div
                     ref={heroRef}
-                    initial={{ opacity: 0, y: 30 }}
+                    initial={{ opacity: 0, y: 20 }}
                     animate={heroInView ? { opacity: 1, y: 0 } : {}}
-                    transition={{ duration: 0.7 }}
+                    transition={{ duration: DURATIONS.sectionEnter, ease: EASE_OUT }}
                     style={{ textAlign: 'center', marginBottom: '70px' }}
                 >
                     <h1
@@ -69,7 +70,7 @@ export default function AboutPage() {
                             fontFamily: 'var(--font-display)',
                             fontSize: 'clamp(2.5rem, 5vw, 4rem)',
                             fontWeight: 800,
-                            lineHeight: 1.15,
+                            lineHeight: 1.08,
                             letterSpacing: '-0.02em',
                             marginBottom: '20px',
                             color: 'var(--text-primary)',
@@ -89,10 +90,12 @@ export default function AboutPage() {
                     </h1>
                     <p
                         style={{
-                            maxWidth: 720,
+                            maxWidth: 680,
                             margin: '0 auto',
-                            fontSize: '1.15rem',
-                            lineHeight: 1.8,
+                            fontSize: '1.12rem',
+                            lineHeight: 1.75,
+                            fontWeight: 400,
+                            textAlign: 'left',
                             color: 'var(--text-secondary)',
                         }}
                     >
@@ -104,9 +107,9 @@ export default function AboutPage() {
                 </motion.div>
 
                 <motion.div
-                    initial={{ opacity: 0, scale: 0.96 }}
+                    initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.8, delay: 0.2 }}
+                    transition={{ duration: DURATIONS.sectionEnter, delay: DURATIONS.staggerDetail, ease: EASE_OUT }}
                     style={{
                         position: 'relative',
                         background: 'var(--card-gradient)',
@@ -119,6 +122,7 @@ export default function AboutPage() {
                         WebkitBackdropFilter: 'blur(14px)',
                         marginBottom: '80px',
                         boxShadow: 'var(--shadow-card)',
+                        textAlign: 'left',
                     }}
                 >
                     <div
@@ -144,9 +148,10 @@ export default function AboutPage() {
                     </div>
                     <h2
                         style={{
-                            fontSize: '1.8rem',
+                            fontSize: 'clamp(1.5rem, 2.8vw, 1.9rem)',
                             fontWeight: 700,
-                            marginBottom: '16px',
+                            lineHeight: 1.2,
+                            marginBottom: '14px',
                             color: 'var(--text-primary)',
                         }}
                     >
@@ -155,12 +160,14 @@ export default function AboutPage() {
                     <p
                         style={{
                             fontSize: '1.05rem',
-                            lineHeight: 1.8,
+                            lineHeight: 1.78,
+                            fontWeight: 400,
                             color: 'var(--text-secondary)',
                             margin: 0,
+                            maxWidth: '72ch',
                         }}
                     >
-                        Cybersecurity doesn't play by the syllabus, and neither do we. At HackShield, we take learning
+                        Cybersecurity doesn’t play by the syllabus, and neither do we. At HackShield, we take learning
                         beyond textbooks and into the trenches of real-world security. From breaking things (ethically,
                         of course) to building things stronger, we equip IIT Patna undergraduates with hands-on tools,
                         sandboxed labs, and a community that thrives on curiosity, collaboration, and a little bit of
@@ -198,6 +205,7 @@ export default function AboutPage() {
                             style={{
                                 fontSize: 'clamp(1.8rem, 3.5vw, 2.2rem)',
                                 fontWeight: 800,
+                                lineHeight: 1.15,
                                 marginTop: '8px',
                                 color: 'var(--text-primary)',
                             }}
@@ -216,9 +224,13 @@ export default function AboutPage() {
                         {values.map((val, idx) => (
                             <motion.div
                                 key={idx}
-                                initial={{ opacity: 0, y: 25 }}
+                                initial={{ opacity: 0, y: 18 }}
                                 animate={valuesInView ? { opacity: 1, y: 0 } : {}}
-                                transition={{ duration: 0.5, delay: idx * 0.12 }}
+                                transition={{
+                                    duration: DURATIONS.sectionEnter,
+                                    delay: idx * 0.04,
+                                    ease: EASE_OUT,
+                                }}
                                 style={{
                                     background: 'var(--bg-card)',
                                     border: '1px solid var(--border-subtle)',
@@ -229,7 +241,8 @@ export default function AboutPage() {
                                     boxShadow: 'var(--shadow-card)',
                                     backdropFilter: 'blur(14px)',
                                     WebkitBackdropFilter: 'blur(14px)',
-                                    transition: 'all 0.32s cubic-bezier(0.16, 1, 0.3, 1)',
+                                    transition: 'all 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
+                                    textAlign: 'left',
                                 }}
                                 onMouseEnter={(e) => {
                                     e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.30)'
@@ -263,6 +276,7 @@ export default function AboutPage() {
                                     style={{
                                         fontSize: '1.15rem',
                                         fontWeight: 700,
+                                        lineHeight: 1.25,
                                         marginBottom: '8px',
                                         color: 'var(--text-primary)',
                                     }}
@@ -270,9 +284,11 @@ export default function AboutPage() {
                                     {val.title}
                                 </h3>
                                 <p
+                                    className="hs-narrow-prose"
                                     style={{
                                         fontSize: '0.92rem',
-                                        lineHeight: 1.55,
+                                        lineHeight: 1.6,
+                                        fontWeight: 400,
                                         color: 'var(--text-secondary)',
                                         margin: 0,
                                     }}

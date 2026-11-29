@@ -7,6 +7,18 @@ import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Sun, Moon } from 'lucide-react'
 import { useTheme } from '@/context/ThemeContext'
+import { useToast } from '@/context/ToastContext'
+import {
+  BUTTON_TAP,
+  DURATIONS,
+  EASE_EXIT,
+  EASE_IN_OUT,
+  EASE_OUT,
+  HANDHELD_SPRING,
+  ICON_MORPH_VARIANTS,
+  NO_BOUNCE_SPRING,
+  getTriggerTransformOrigin,
+} from '@/lib/motion'
 import { NavLinkItem } from '@/types'
 
 const NAV_LINKS: NavLinkItem[] = [
@@ -30,8 +42,8 @@ const ShieldLogo = ({ size = 28 }: { size?: number }) => (
       objectFit: 'contain',
       flexShrink: 0,
       display: 'block',
-      filter: 'drop-shadow(0 2px 8px rgba(168, 85, 247, 0.4))',
-      transition: 'transform 0.25s ease',
+      filter: 'drop-shadow(0 2px 8px rgba(168, 85, 247, 0.36))',
+      transition: 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
     }}
     priority
   />
@@ -39,17 +51,34 @@ const ShieldLogo = ({ size = 28 }: { size?: number }) => (
 
 export default function Navbar() {
   const { theme, toggleTheme } = useTheme()
+  const { showToast } = useToast()
   const isDark = theme === 'dark'
   const [scrolled, setScrolled] = useState(false)
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [registrationNoticeOpen, setRegistrationNoticeOpen] = useState(false)
+  const [noticeOrigin, setNoticeOrigin] = useState('center center')
+  const [themeKnobStretched, setThemeKnobStretched] = useState(false)
   const registrationNoticeCloseRef = useRef<HTMLButtonElement>(null)
   const pathname = usePathname()
 
-  const openRegistrationNotice = () => {
+  const openRegistrationNotice = (triggerEl?: HTMLElement | null) => {
+    setNoticeOrigin(getTriggerTransformOrigin(triggerEl))
     setMobileMenuOpen(false)
     setRegistrationNoticeOpen(true)
+  }
+
+  const handleThemeToggle = () => {
+    const nextMode = isDark ? 'light' : 'dark'
+    setThemeKnobStretched(true)
+    setTimeout(() => setThemeKnobStretched(false), 180)
+    toggleTheme()
+    showToast({
+      title: `Switched to ${nextMode} mode`,
+      variant: 'undo',
+      onUndo: () => toggleTheme(),
+      durationMs: 4200,
+    })
   }
 
   useEffect(() => {
@@ -94,16 +123,19 @@ export default function Navbar() {
           justifyContent: 'center',
           alignItems: 'center',
           pointerEvents: 'none',
-          padding: scrolled ? '14px 16px 0' : '0 24px',
+          viewTransitionName: 'site-header',
+          padding: scrolled
+            ? 'calc(env(safe-area-inset-top, 0px) + 14px) calc(env(safe-area-inset-right, 0px) + 16px) 0 calc(env(safe-area-inset-left, 0px) + 16px)'
+            : 'env(safe-area-inset-top, 0px) calc(env(safe-area-inset-right, 0px) + 24px) 0 calc(env(safe-area-inset-left, 0px) + 24px)',
           gap: scrolled ? '10px' : '16px',
           maxWidth: '100vw',
           boxSizing: 'border-box',
-          transition: 'padding 0.42s cubic-bezier(0.16, 1, 0.3, 1), gap 0.42s cubic-bezier(0.16, 1, 0.3, 1)',
+          transition: 'padding 0.34s cubic-bezier(0.4, 0, 0.2, 1), gap 0.34s cubic-bezier(0.4, 0, 0.2, 1)',
         }}
       >
         <button
           type="button"
-          onClick={openRegistrationNotice}
+          onClick={(e) => openRegistrationNotice(e.currentTarget)}
           className="hs-register-overlay-btn"
           aria-label="Registration is currently unavailable"
           style={{
@@ -217,15 +249,15 @@ export default function Navbar() {
             boxSizing: 'border-box',
             flex: scrolled ? '0 1 auto' : '1 1 auto',
             transition: [
-              'width 0.42s cubic-bezier(0.16, 1, 0.3, 1)',
-              'max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1)',
-              'height 0.42s cubic-bezier(0.16, 1, 0.3, 1)',
-              'border-radius 0.42s cubic-bezier(0.16, 1, 0.3, 1)',
-              'background-color 0.42s cubic-bezier(0.16, 1, 0.3, 1)',
-              'border-color 0.42s cubic-bezier(0.16, 1, 0.3, 1)',
-              'box-shadow 0.42s cubic-bezier(0.16, 1, 0.3, 1)',
-              'backdrop-filter 0.42s cubic-bezier(0.16, 1, 0.3, 1)',
-              '-webkit-backdrop-filter 0.42s cubic-bezier(0.16, 1, 0.3, 1)',
+              'width 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
+              'max-width 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
+              'height 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
+              'border-radius 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
+              'background-color 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
+              'border-color 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
+              'box-shadow 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
+              'backdrop-filter 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
+              '-webkit-backdrop-filter 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
             ].join(', '),
             willChange: 'width, max-width, height, border-radius, box-shadow',
           }}
@@ -242,11 +274,12 @@ export default function Navbar() {
               justifyContent: 'space-between',
               boxSizing: 'border-box',
               transition:
-                'padding 0.42s cubic-bezier(0.16, 1, 0.3, 1), max-width 0.42s cubic-bezier(0.16, 1, 0.3, 1)',
+                'padding 0.38s cubic-bezier(0.4, 0, 0.2, 1), max-width 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
             }}
           >
             <Link
               href="/"
+              transitionTypes={['nav-back']}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -319,6 +352,7 @@ export default function Navbar() {
                   <Link
                     key={link.to}
                     href={link.to}
+                    transitionTypes={['nav-forward']}
                     onMouseEnter={() => setHoveredIdx(idx)}
                     style={{
                       position: 'relative',
@@ -333,7 +367,7 @@ export default function Navbar() {
                         : 'var(--text-secondary)',
                       textDecoration: 'none',
                       letterSpacing: '0.01em',
-                      transition: 'color 0.2s ease',
+                      transition: 'color 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
                       display: 'inline-flex',
                       flexDirection: 'column',
                       alignItems: 'center',
@@ -345,11 +379,7 @@ export default function Navbar() {
                     {hoveredIdx === idx && (
                       <motion.div
                         layoutId="nav-hover-pill"
-                        transition={{
-                          type: 'spring',
-                          stiffness: 420,
-                          damping: 32,
-                        }}
+                        transition={NO_BOUNCE_SPRING}
                         style={{
                           position: 'absolute',
                           inset: 0,
@@ -370,16 +400,14 @@ export default function Navbar() {
                       />
                     )}
 
-                    <span>{link.label}</span>
+                    <span className="hs-reserve-bold" data-text={link.label}>
+                      {link.label}
+                    </span>
 
                     {isActive && (
                       <motion.div
                         layoutId="nav-active-indicator"
-                        transition={{
-                          type: 'spring',
-                          stiffness: 400,
-                          damping: 30,
-                        }}
+                        transition={NO_BOUNCE_SPRING}
                         style={{
                           position: 'absolute',
                           bottom: '3px',
@@ -404,11 +432,13 @@ export default function Navbar() {
                 flexShrink: 0,
               }}
             >
-              <button
+              <motion.button
                 type="button"
-                onClick={toggleTheme}
+                onClick={handleThemeToggle}
+                whileTap={BUTTON_TAP}
                 aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
                 title={`Switch to ${isDark ? 'light' : 'dark'} mode`}
+                className="hs-hit-slop"
                 style={{
                   width: '34px',
                   height: '34px',
@@ -434,63 +464,74 @@ export default function Navbar() {
                   color: 'var(--text-primary)',
                   cursor: 'pointer',
                   transition:
-                    'transform 0.2s ease, border-color 0.2s ease, color 0.2s ease, background-color 0.3s ease',
+                    'border-color 0.2s ease, color 0.2s ease, background-color 0.3s ease',
                   flexShrink: 0,
                   outline: 'none',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'scale(1.06)'
                   e.currentTarget.style.borderColor = 'var(--accent)'
                   e.currentTarget.style.color = 'var(--accent)'
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = 'scale(1)'
                   e.currentTarget.style.borderColor = isDark
                     ? 'rgba(255, 255, 255, 0.14)'
                     : 'rgba(0, 0, 0, 0.08)'
                   e.currentTarget.style.color = 'var(--text-primary)'
                 }}
               >
-                <AnimatePresence mode="wait" initial={false}>
-                  {isDark ? (
-                    <motion.div
-                      key="sun"
-                      initial={{ rotate: -90, opacity: 0 }}
-                      animate={{ rotate: 0, opacity: 1 }}
-                      exit={{ rotate: 90, opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <Sun size={16} />
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key="moon"
-                      initial={{ rotate: 90, opacity: 0 }}
-                      animate={{ rotate: 0, opacity: 1 }}
-                      exit={{ rotate: -90, opacity: 0 }}
-                      transition={{ duration: 0.2 }}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <Moon size={16} />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </button>
+                <motion.div
+                  animate={{
+                    scaleX: themeKnobStretched ? 1.12 : 1,
+                    scaleY: themeKnobStretched ? 0.92 : 1,
+                  }}
+                  transition={NO_BOUNCE_SPRING}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    {isDark ? (
+                      <motion.div
+                        key="sun"
+                        variants={ICON_MORPH_VARIANTS}
+                        initial="initial"
+                        animate="animate"
+                        exit="exit"
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <Sun size={16} />
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key="moon"
+                        variants={ICON_MORPH_VARIANTS}
+                        initial="initial"
+                        animate="animate"
+                        exit="exit"
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <Moon size={16} />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+              </motion.button>
 
               <a
                 href="https://chat.whatsapp.com/Kk4EPaNeHkp8oNQZ8O0ZR7"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hs-join-btn"
+                className="hs-join-btn hs-pressable"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -508,7 +549,7 @@ export default function Navbar() {
                   boxShadow:
                     '0 4px 16px var(--accent-glow), inset 0 1px 1px 0 rgba(255, 255, 255, 0.45)',
                   transition:
-                    'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease',
+                    'transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease',
                   cursor: 'pointer',
                   flexShrink: 0,
                   userSelect: 'none',
@@ -553,7 +594,7 @@ export default function Navbar() {
                 type="button"
                 aria-label="Toggle navigation menu"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="hs-mobile-toggle"
+                className="hs-mobile-toggle hs-hit-slop"
                 style={{
                   display: 'none',
                   flexDirection: 'column',
@@ -625,8 +666,8 @@ export default function Navbar() {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
+              exit={{ opacity: 0, transition: { duration: DURATIONS.exit, ease: EASE_EXIT } }}
+              transition={{ duration: DURATIONS.enter, ease: EASE_OUT }}
               onClick={() => setMobileMenuOpen(false)}
               style={{
                 position: 'fixed',
@@ -640,8 +681,16 @@ export default function Navbar() {
             <motion.div
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+              exit={{ x: '100%', transition: { duration: DURATIONS.exit, ease: EASE_EXIT } }}
+              transition={HANDHELD_SPRING}
+              drag="x"
+              dragConstraints={{ left: 0, right: 0 }}
+              dragElastic={{ left: 0.08, right: 0.45 }}
+              onDragEnd={(_, info) => {
+                if (info.offset.x > 85 || info.velocity.x > 360) {
+                  setMobileMenuOpen(false)
+                }
+              }}
               style={{
                 position: 'fixed',
                 top: 0,
@@ -658,10 +707,12 @@ export default function Navbar() {
                   : '1px solid rgba(0, 0, 0, 0.08)',
                 boxShadow: '-12px 0 45px rgba(0, 0, 0, 0.35)',
                 zIndex: 1001,
-                padding: '36px 24px',
+                padding:
+                  'calc(env(safe-area-inset-top, 0px) + 28px) calc(env(safe-area-inset-right, 0px) + 24px) calc(env(safe-area-inset-bottom, 0px) + 28px) 24px',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
+                touchAction: 'pan-y',
               }}
             >
               <div>
@@ -692,8 +743,12 @@ export default function Navbar() {
                       HackShield
                     </span>
                   </div>
-                  <button
+                  <motion.button
+                    type="button"
+                    whileTap={BUTTON_TAP}
                     onClick={() => setMobileMenuOpen(false)}
+                    className="hs-hit-slop"
+                    aria-label="Close menu"
                     style={{
                       background: 'var(--bg-card)',
                       border: '1px solid var(--border-subtle)',
@@ -709,7 +764,7 @@ export default function Navbar() {
                     }}
                   >
                     ✕
-                  </button>
+                  </motion.button>
                 </div>
 
                 <div
@@ -719,7 +774,7 @@ export default function Navbar() {
                     gap: '8px',
                   }}
                 >
-                  {NAV_LINKS.map((link) => {
+                  {NAV_LINKS.map((link, idx) => {
                     const isActive =
                       link.to === '/'
                         ? pathname === '/'
@@ -728,40 +783,51 @@ export default function Navbar() {
                         : pathname.startsWith(link.to)
 
                     return (
-                      <Link
+                      <motion.div
                         key={link.to}
-                        href={link.to}
-                        onClick={() => setMobileMenuOpen(false)}
-                        style={{
-                          padding: '12px 18px',
-                          borderRadius: '9999px',
-                          fontSize: '1rem',
-                          fontWeight: isActive ? 700 : 500,
-                          color: isActive
-                            ? 'var(--accent)'
-                            : 'var(--text-primary)',
-                          background: isActive
-                            ? 'var(--accent-dim)'
-                            : 'transparent',
-                          textDecoration: 'none',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          transition: 'all 0.2s ease',
+                        initial={{ opacity: 0, x: 14 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{
+                          duration: DURATIONS.enter,
+                          ease: EASE_OUT,
+                          delay: idx * 0.03,
                         }}
                       >
-                        <span>{link.label}</span>
-                        {isActive && (
-                          <span
-                            style={{
-                              color: 'var(--accent)',
-                              fontSize: '0.8rem',
-                            }}
-                          >
-                            ●
-                          </span>
-                        )}
-                      </Link>
+                        <Link
+                          href={link.to}
+                          transitionTypes={['nav-forward']}
+                          onClick={() => setMobileMenuOpen(false)}
+                          style={{
+                            padding: '12px 18px',
+                            borderRadius: '9999px',
+                            fontSize: '1rem',
+                            fontWeight: isActive ? 700 : 500,
+                            color: isActive
+                              ? 'var(--accent)'
+                              : 'var(--text-primary)',
+                            background: isActive
+                              ? 'var(--accent-dim)'
+                              : 'transparent',
+                            textDecoration: 'none',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            transition: 'all 0.2s ease',
+                          }}
+                        >
+                          <span>{link.label}</span>
+                          {isActive && (
+                            <span
+                              style={{
+                                color: 'var(--accent)',
+                                fontSize: '0.8rem',
+                              }}
+                            >
+                              ●
+                            </span>
+                          )}
+                        </Link>
+                      </motion.div>
                     )
                   })}
                 </div>
@@ -776,9 +842,10 @@ export default function Navbar() {
                   gap: '10px',
                 }}
               >
-                <button
+                <motion.button
                   type="button"
-                  onClick={openRegistrationNotice}
+                  whileTap={BUTTON_TAP}
+                  onClick={(e) => openRegistrationNotice(e.currentTarget)}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -801,12 +868,13 @@ export default function Navbar() {
                 >
                   <span>Register</span>
                   <span>↗</span>
-                </button>
+                </motion.button>
                 <a
                   href="https://chat.whatsapp.com/Kk4EPaNeHkp8oNQZ8O0ZR7"
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setMobileMenuOpen(false)}
+                  className="hs-pressable"
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -837,7 +905,8 @@ export default function Navbar() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            exit={{ opacity: 0, transition: { duration: DURATIONS.exit, ease: EASE_EXIT } }}
+            transition={{ duration: DURATIONS.enter, ease: EASE_OUT }}
             onMouseDown={() => setRegistrationNoticeOpen(false)}
             style={{
               position: 'fixed',
@@ -855,19 +924,25 @@ export default function Navbar() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="registration-notice-title"
-              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              initial={{ opacity: 0, scale: 0.95, y: 8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              transition={{ duration: 0.18 }}
+              exit={{
+                opacity: 0,
+                scale: 0.95,
+                y: 6,
+                transition: { duration: DURATIONS.exit, ease: EASE_EXIT },
+              }}
+              transition={{ duration: DURATIONS.enter, ease: EASE_OUT }}
               onMouseDown={(event) => event.stopPropagation()}
               style={{
+                transformOrigin: noticeOrigin,
                 width: 'min(100%, 460px)',
                 padding: '32px',
                 borderRadius: '24px',
-                textAlign: 'center',
+                textAlign: 'left',
                 background: 'var(--bg-card)',
                 border: '1px solid var(--border-subtle)',
-                boxShadow: '0 24px 72px rgba(0, 0, 0, 0.38)',
+                boxShadow: 'var(--shadow-layered-lg)',
               }}
             >
               <p
@@ -882,16 +957,28 @@ export default function Navbar() {
               >
                 REGISTRATION STATUS
               </p>
-              <h2 id="registration-notice-title" style={{ margin: '0 0 14px' }}>
+              <h2
+                id="registration-notice-title"
+                style={{ margin: '0 0 12px', lineHeight: 1.2 }}
+              >
                 No current event registrations are active.
               </h2>
-              <p style={{ margin: '0 0 24px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+              <p
+                style={{
+                  margin: '0 0 24px',
+                  color: 'var(--text-secondary)',
+                  lineHeight: 1.65,
+                  fontWeight: 400,
+                }}
+              >
                 Please check back when the next HackShield event is announced.
               </p>
-              <button
+              <motion.button
                 ref={registrationNoticeCloseRef}
                 type="button"
+                whileTap={BUTTON_TAP}
                 onClick={() => setRegistrationNoticeOpen(false)}
+                className="hs-hit-slop"
                 style={{
                   border: 'none',
                   borderRadius: '9999px',
@@ -904,7 +991,7 @@ export default function Navbar() {
                 }}
               >
                 Got it
-              </button>
+              </motion.button>
             </motion.section>
           </motion.div>
         )}
@@ -919,10 +1006,13 @@ export default function Navbar() {
           transform: translate(2px, -2px);
         }
         .hs-register-overlay-btn:active {
-          transform: scale(0.97);
+          transform: scale(0.97) !important;
         }
         .hs-join-btn:hover .hs-join-arrow {
           transform: translate(2px, -2px);
+        }
+        .hs-join-btn:active {
+          transform: scale(0.97) !important;
         }
         @media (max-width: 920px) {
           .hs-desktop-nav {
@@ -937,7 +1027,7 @@ export default function Navbar() {
         }
         @media (max-width: 640px) {
           .hs-nav-wrapper {
-            padding: 10px 12px 0 !important;
+            padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 0 !important;
             gap: 8px !important;
           }
           .hs-register-overlay-btn {

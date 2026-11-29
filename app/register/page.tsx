@@ -16,10 +16,10 @@ export default function RegisterPage() {
           width: 'min(100%, 580px)',
           padding: '40px',
           borderRadius: '24px',
-          textAlign: 'center',
+          textAlign: 'left',
           background: 'var(--bg-card)',
           border: '1px solid var(--border-subtle)',
-          boxShadow: '0 24px 64px rgba(0, 0, 0, 0.2)',
+          boxShadow: 'var(--shadow-layered-lg)',
         }}
       >
         <p
@@ -34,17 +34,30 @@ export default function RegisterPage() {
         >
           REGISTRATION STATUS
         </p>
-        <h1 id="registration-status-heading" style={{ margin: '0 0 16px' }}>
+        <h1
+          id="registration-status-heading"
+          style={{ margin: '0 0 14px', lineHeight: 1.15 }}
+        >
           No current event registrations are active.
         </h1>
-        <p style={{ margin: '0 0 28px', color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+        <p
+          style={{
+            margin: '0 0 28px',
+            color: 'var(--text-secondary)',
+            lineHeight: 1.65,
+            fontWeight: 400,
+          }}
+        >
           Please check back when the next HackShield event is announced.
         </p>
         <Link
           href="/"
+          transitionTypes={['nav-back']}
+          className="hs-pressable"
           style={{
             display: 'inline-flex',
-            padding: '12px 20px',
+            alignItems: 'center',
+            padding: '12px 24px',
             borderRadius: '9999px',
             background: 'var(--accent)',
             color: '#ffffff',

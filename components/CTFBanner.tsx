@@ -53,7 +53,7 @@ export default function CTFBanner() {
 
           <div className="hs-ctf-banner-meta">
             <span>
-              <Calendar size={14} color="#7dd3fc" aria-hidden="true" /> Dec 14, 2026
+              <Calendar size={14} color="#7dd3fc" aria-hidden="true" /> Dec 12, 2026
             </span>
             <span>
               <Clock size={14} color="#7dd3fc" aria-hidden="true" /> 24 Hours

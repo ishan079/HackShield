@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import React from 'react'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -75,6 +75,7 @@ describe('Minecraft-themed DEFEND THE VILLAGE CTF page', () => {
 
   afterEach(() => {
     cleanup()
+    vi.useRealTimers()
     vi.unstubAllGlobals()
     Object.defineProperty(navigator, 'hardwareConcurrency', {
       configurable: true,
@@ -86,6 +87,12 @@ describe('Minecraft-themed DEFEND THE VILLAGE CTF page', () => {
     const user = userEvent.setup()
     render(<MinecraftCTFPage />)
 
+    expect(screen.getByText('December 12, 2026', { exact: true })).toBeInTheDocument()
+    expect(screen.getByText('December 12, 2026 · 5:00 PM IST')).toBeInTheDocument()
+    expect(screen.getByText('Arena Opens Dec 12')).toBeInTheDocument()
+    expect(
+      screen.getByText(/At 5:00 PM IST, 40\+ bespoke challenges unlock/)
+    ).toBeInTheDocument()
     expect(
       screen.getByRole('heading', { level: 1, name: /Defend\s*The\s*Village/i })
     ).toBeInTheDocument()
@@ -140,5 +147,22 @@ describe('Minecraft-themed DEFEND THE VILLAGE CTF page', () => {
       expect(container.querySelector('main')).toHaveAttribute('data-perf', 'low')
     })
     expect(container.querySelectorAll('.mc-particle')).toHaveLength(3)
+  })
+
+  it('counts down to December 12, 2026 at 5:00 PM IST', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-12T16:59:59+05:30'))
+
+    const { container } = render(<MinecraftCTFPage />)
+    const countdownValues = () =>
+      Array.from(container.querySelectorAll('.mc-countdown-val')).map((value) => value.textContent)
+
+    expect(countdownValues()).toEqual(['00', '00', '00', '01'])
+
+    act(() => {
+      vi.advanceTimersByTime(1000)
+    })
+
+    expect(countdownValues()).toEqual(['00', '00', '00', '00'])
   })
 })
