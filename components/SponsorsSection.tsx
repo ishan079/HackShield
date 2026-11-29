@@ -37,7 +37,6 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
 import { Building2 } from 'lucide-react'
-import BlurImage from '@/components/BlurImage'
 import { DURATIONS, EASE_OUT } from '@/lib/motion'
 import { SponsorItem } from '@/types'
 import rawSponsorsData from '@/data/sponsors.json'
@@ -83,7 +82,8 @@ function SponsorItemView({ sponsor }: { sponsor: SponsorItem }) {
         className="hs-sponsor-logo-container"
       >
         {sponsor.logo && !imgError ? (
-          <BlurImage
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
             src={sponsor.logo}
             alt={sponsor.name}
             onError={() => setImgError(true)}

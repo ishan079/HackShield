@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import React from 'react'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import SponsorsSection from '@/components/SponsorsSection'
 import { SponsorItem } from '@/types'
@@ -95,5 +95,30 @@ describe('SponsorsSection Component', () => {
     expect(link).toBeTruthy()
     expect(link.getAttribute('href')).toBe('https://custom.example.com')
     expect(link.getAttribute('target')).toBe('_blank')
+  })
+
+  it('keeps current and previous sponsor logos visible before image load events', () => {
+    render(<SponsorsSection sponsors={mockSponsors} />)
+
+    for (const name of ['Custom Security', 'Past Partner']) {
+      const logo = screen.getByRole('img', { name })
+      expect(logo.style.opacity).not.toBe('0')
+    }
+  })
+
+  it('shows the named fallback when current or previous sponsor logos fail to load', () => {
+    const { container } = render(<SponsorsSection sponsors={mockSponsors} />)
+
+    for (const name of ['Custom Security', 'Past Partner']) {
+      const logoContainer = container.querySelector(
+        `.hs-sponsor-logo-container img[alt="${name}"]`
+      )?.closest('.hs-sponsor-logo-container')
+      expect(logoContainer).not.toBeNull()
+
+      fireEvent.error(within(logoContainer as HTMLElement).getByRole('img', { name }))
+
+      expect(within(logoContainer as HTMLElement).queryByRole('img', { name })).toBeNull()
+      expect(within(logoContainer as HTMLElement).getByText(name)).toBeTruthy()
+    }
   })
 })
