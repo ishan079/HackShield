@@ -79,9 +79,10 @@ const styles: Record<string, CSSProperties> = {
     fontWeight: 700,
   },
   outlinedButton: {
-    background: 'var(--bg-card)',
+    background: 'var(--btn-surface)',
     color: 'var(--accent)',
     border: '1.5px solid var(--accent)',
+    boxShadow: 'var(--btn-shadow)',
     backdropFilter: 'blur(8px)',
     fontWeight: 700,
   },
@@ -192,7 +193,7 @@ export default function CTASection() {
                   e.currentTarget.style.borderColor = 'var(--accent)'
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'var(--bg-card)'
+                  e.currentTarget.style.background = 'var(--btn-surface)'
                   e.currentTarget.style.borderColor = 'var(--accent)'
                 }}
               >

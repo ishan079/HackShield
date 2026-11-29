@@ -432,11 +432,12 @@ export default function ProgramsPage() {
                                     border:
                                         activeWeek === idx
                                             ? '2px solid var(--accent)'
-                                            : '1px solid var(--border-subtle)',
+                                            : '1px solid var(--btn-border)',
                                     background:
                                         activeWeek === idx
                                             ? 'var(--accent-dim)'
-                                            : 'var(--bg-surface)',
+                                            : 'var(--btn-surface)',
+                                    boxShadow: 'var(--btn-shadow)',
                                     textAlign: 'left',
                                     cursor: 'pointer',
                                     transition: 'all 0.2s',
@@ -477,16 +478,15 @@ export default function ProgramsPage() {
                         animate={{opacity: 1, y: 0}}
                         transition={{duration: 0.35}}
                         style={{
-                            background: 'var(--bg-surface)',
+                            background: 'var(--bg-card)',
                             border: '1px solid var(--border-subtle)',
-                            borderTop: '1px solid rgba(255, 255, 255, 0.22)',
+                            borderTop: '1.5px solid var(--border-specular)',
                             borderBottom: '1px solid var(--border-bottom)',
                             borderRadius: '20px',
                             padding: '32px',
-                            boxShadow:
-                                'inset 0 2px 4px rgba(0, 0, 0, 0.40), var(--shadow-sm)',
-                            backdropFilter: 'blur(12px)',
-                            WebkitBackdropFilter: 'blur(12px)',
+                            boxShadow: 'var(--shadow-card)',
+                            backdropFilter: 'blur(14px)',
+                            WebkitBackdropFilter: 'blur(14px)',
                         }}
                     >
                         <div

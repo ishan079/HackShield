@@ -164,26 +164,27 @@ export default function Hero() {
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '10px',
-                background: 'var(--bg-card)',
+                background: 'var(--btn-surface)',
                 color: 'var(--text-primary)',
                 fontFamily: 'var(--font-sans)',
                 fontWeight: 600,
                 fontSize: '0.96rem',
                 padding: '13px 24px',
                 borderRadius: '8px',
-                border: '1px solid var(--border-strong)',
+                border: '1px solid var(--btn-border)',
+                boxShadow: 'var(--btn-shadow)',
                 textDecoration: 'none',
                 backdropFilter: 'blur(10px)',
                 transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.borderColor = 'var(--accent)'
-                e.currentTarget.style.background = 'var(--bg-card-hover)'
+                e.currentTarget.style.background = 'var(--btn-surface-hover)'
                 e.currentTarget.style.transform = 'translateY(-2px)'
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = 'var(--border-strong)'
-                e.currentTarget.style.background = 'var(--bg-card)'
+                e.currentTarget.style.borderColor = 'var(--btn-border)'
+                e.currentTarget.style.background = 'var(--btn-surface)'
                 e.currentTarget.style.transform = 'translateY(0)'
               }}
             >

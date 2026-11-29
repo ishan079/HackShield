@@ -1174,14 +1174,10 @@ function CTFContent() {
                         }].map((rule, idx) => (
                             <div
                                 key={idx}
+                                className="hs-glass-card"
                                 style={{
                                     padding: '24px',
                                     borderRadius: '18px',
-                                    background: 'var(--bg-surface)',
-                                    border: '1px solid var(--border-subtle)',
-                                    borderTop: '1px solid rgba(255, 255, 255, 0.18)',
-                                    borderBottom: '1px solid var(--border-bottom)',
-                                    boxShadow: 'inset 0 2px 4px rgba(0, 0, 0, 0.40)',
                                 }}
                             >
                                 <div

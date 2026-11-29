@@ -121,7 +121,7 @@ export default function Navbar() {
           gap: scrolled ? '10px' : '16px',
           maxWidth: '100vw',
           boxSizing: 'border-box',
-          transition: 'padding 0.34s cubic-bezier(0.4, 0, 0.2, 1), gap 0.34s cubic-bezier(0.4, 0, 0.2, 1)',
+          transition: 'padding 0.38s cubic-bezier(0.16, 1, 0.3, 1), gap 0.38s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
         <button
@@ -152,7 +152,8 @@ export default function Navbar() {
               : '0 6px 20px -2px rgba(168, 85, 247, 0.45), inset 0 1px 1px 0 rgba(255, 255, 255, 0.55)',
             backdropFilter: 'blur(16px)',
             WebkitBackdropFilter: 'blur(16px)',
-            transition: 'all 0.42s cubic-bezier(0.16, 1, 0.3, 1)',
+            transition:
+              'height 0.38s cubic-bezier(0.16, 1, 0.3, 1), padding 0.38s cubic-bezier(0.16, 1, 0.3, 1), font-size 0.38s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.38s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.38s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
             cursor: 'pointer',
             appearance: 'none',
             flexShrink: 0,
@@ -187,7 +188,7 @@ export default function Navbar() {
               fontWeight: 800,
               lineHeight: 1,
               transition:
-                'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), width 0.42s ease, height 0.42s ease',
+                'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), width 0.38s cubic-bezier(0.16, 1, 0.3, 1), height 0.38s cubic-bezier(0.16, 1, 0.3, 1)',
             }}
           >
             ↗
@@ -197,8 +198,8 @@ export default function Navbar() {
         <header
           style={{
             pointerEvents: 'auto',
-            width: scrolled ? 'min(960px, calc(100% - 32px))' : '100%',
-            maxWidth: scrolled ? '960px' : '1280px',
+            width: scrolled ? 'min(1040px, calc(100% - 32px))' : '100%',
+            maxWidth: scrolled ? '1040px' : '1280px',
             height: scrolled ? '54px' : '76px',
             borderRadius: scrolled ? '9999px' : '0px',
             overflow: 'hidden',
@@ -207,8 +208,8 @@ export default function Navbar() {
                 ? 'rgba(13, 18, 25, 0.82)'
                 : 'rgba(255, 255, 255, 0.90)'
               : 'transparent',
-            backdropFilter: scrolled ? 'blur(16px)' : 'none',
-            WebkitBackdropFilter: scrolled ? 'blur(16px)' : 'none',
+            backdropFilter: scrolled ? 'blur(16px)' : 'blur(0px)',
+            WebkitBackdropFilter: scrolled ? 'blur(16px)' : 'blur(0px)',
             borderTop: scrolled
               ? isDark
                 ? '1px solid rgba(255, 255, 255, 0.16)'
@@ -238,17 +239,17 @@ export default function Navbar() {
             alignItems: 'center',
             justifyContent: 'center',
             boxSizing: 'border-box',
-            flex: scrolled ? '0 1 auto' : '1 1 auto',
+            flex: '1 1 auto',
             transition: [
-              'width 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
-              'max-width 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
-              'height 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
-              'border-radius 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
-              'background-color 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
-              'border-color 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
-              'box-shadow 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
-              'backdrop-filter 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
-              '-webkit-backdrop-filter 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
+              'width 0.38s cubic-bezier(0.16, 1, 0.3, 1)',
+              'max-width 0.38s cubic-bezier(0.16, 1, 0.3, 1)',
+              'height 0.38s cubic-bezier(0.16, 1, 0.3, 1)',
+              'border-radius 0.38s cubic-bezier(0.16, 1, 0.3, 1)',
+              'background-color 0.38s cubic-bezier(0.16, 1, 0.3, 1)',
+              'border-color 0.38s cubic-bezier(0.16, 1, 0.3, 1)',
+              'box-shadow 0.38s cubic-bezier(0.16, 1, 0.3, 1)',
+              'backdrop-filter 0.38s cubic-bezier(0.16, 1, 0.3, 1)',
+              '-webkit-backdrop-filter 0.38s cubic-bezier(0.16, 1, 0.3, 1)',
             ].join(', '),
             willChange: 'width, max-width, height, border-radius, box-shadow',
           }}
@@ -267,7 +268,7 @@ export default function Navbar() {
               justifyContent: 'space-between',
               boxSizing: 'border-box',
               transition:
-                'padding 0.38s cubic-bezier(0.4, 0, 0.2, 1), gap 0.38s cubic-bezier(0.4, 0, 0.2, 1), max-width 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
+                'padding 0.38s cubic-bezier(0.16, 1, 0.3, 1), gap 0.38s cubic-bezier(0.16, 1, 0.3, 1), max-width 0.38s cubic-bezier(0.16, 1, 0.3, 1)',
             }}
           >
             <Link
@@ -277,11 +278,12 @@ export default function Navbar() {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: '10px',
+                gap: scrolled ? '8px' : '10px',
                 textDecoration: 'none',
                 cursor: 'pointer',
                 userSelect: 'none',
                 flexShrink: 0,
+                transition: 'gap 0.38s cubic-bezier(0.16, 1, 0.3, 1)',
               }}
             >
               <ShieldLogo size={30} />
@@ -305,23 +307,26 @@ export default function Navbar() {
                 >
                   HackShield
                 </span>
-                {!scrolled && (
-                  <span
-                    style={{
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '0.62rem',
-                      fontWeight: 600,
-                      letterSpacing: '0.14em',
-                      color: 'var(--text-muted)',
-                      textTransform: 'uppercase',
-                      marginTop: '2px',
-                      whiteSpace: 'nowrap',
-                    }}
-                    className="hs-brand-sub"
-                  >
-                    IIT PATNA CET·CYBERSECURITY CLUB
-                  </span>
-                )}
+                <span
+                  style={{
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '0.62rem',
+                    fontWeight: 600,
+                    letterSpacing: '0.14em',
+                    color: 'var(--text-muted)',
+                    textTransform: 'uppercase',
+                    marginTop: scrolled ? '0px' : '2px',
+                    maxHeight: scrolled ? '0px' : '16px',
+                    opacity: scrolled ? 0 : 1,
+                    overflow: 'hidden',
+                    whiteSpace: 'nowrap',
+                    transition:
+                      'max-height 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), margin-top 0.38s cubic-bezier(0.16, 1, 0.3, 1)',
+                  }}
+                  className="hs-brand-sub"
+                >
+                  IIT PATNA CET·CYBERSECURITY CLUB
+                </span>
               </div>
             </Link>
 
@@ -351,7 +356,7 @@ export default function Navbar() {
                     onMouseEnter={() => setHoveredIdx(idx)}
                     style={{
                       position: 'relative',
-                      padding: '6px 12px',
+                      padding: scrolled ? '6px 10px' : '6px 12px',
                       whiteSpace: 'nowrap',
                       fontSize: '0.88rem',
                       fontWeight: isActive ? 700 : 500,
@@ -362,7 +367,8 @@ export default function Navbar() {
                         : 'var(--text-secondary)',
                       textDecoration: 'none',
                       letterSpacing: '0.01em',
-                      transition: 'color 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                      transition:
+                        'color 0.2s cubic-bezier(0.4, 0, 0.2, 1), padding 0.38s cubic-bezier(0.16, 1, 0.3, 1)',
                       display: 'inline-flex',
                       flexDirection: 'column',
                       alignItems: 'center',

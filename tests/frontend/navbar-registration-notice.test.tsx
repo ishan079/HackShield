@@ -45,8 +45,8 @@ describe('Navbar registration status', () => {
     Object.defineProperty(window, 'scrollY', { configurable: true, value: 100 })
     fireEvent.scroll(window)
 
-    expect(header?.style.width).toContain('min(960px, 100% - 32px)')
-    expect(header?.style.maxWidth).toBe('960px')
+    expect(header?.style.width).toContain('min(1040px, 100% - 32px)')
+    expect(header?.style.maxWidth).toBe('1040px')
     expect(headerContent.style.padding).toBe('0px 20px 0px 24px')
     expect(headerContent.style.gap).toBe('16px')
 

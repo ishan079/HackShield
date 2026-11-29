@@ -120,8 +120,8 @@
   --mc-title-stone-shadow: 0 4px 0 #cbd5e1, 0 8px 0 #94a3b8, 0 14px 28px rgba(15, 23, 42, 0.16);
   --mc-title-amethyst: #e11d48;
   --mc-title-amethyst-shadow: 0 4px 0 #fda4af, 0 8px 0 #fecdd3, 0 0 24px rgba(225, 29, 72, 0.16);
-  --mc-btn-sec-bg: #ffffff;
-  --mc-btn-sec-border: rgba(15, 23, 42, 0.16);
+  --mc-btn-sec-bg: var(--btn-surface);
+  --mc-btn-sec-border: var(--btn-border);
   --mc-btn-sec-color: #0f1419;
   --mc-btn-sec-hover-color: #0284c7;
   --mc-countdown-bg: rgba(241, 245, 249, 0.95);
@@ -460,6 +460,7 @@
   border: 1px solid var(--mc-btn-sec-border);
   background: var(--mc-btn-sec-bg);
   color: var(--mc-btn-sec-color);
+  box-shadow: var(--btn-shadow);
   font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 700;
