@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import React from 'react'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -33,6 +33,27 @@ describe('Navbar registration status', () => {
 
     await user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('widens the header and adds padding when the page is scrolled', () => {
+    const { container } = render(<Navbar />)
+    const header = container.querySelector('header')
+    const headerContent = header?.firstElementChild as HTMLElement
+
+    expect(header?.style.maxWidth).toBe('1280px')
+
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 100 })
+    fireEvent.scroll(window)
+
+    expect(header?.style.width).toContain('min(960px, 100% - 32px)')
+    expect(header?.style.maxWidth).toBe('960px')
+    expect(headerContent.style.padding).toBe('0px 20px 0px 24px')
+    expect(headerContent.style.gap).toBe('16px')
+
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
+    fireEvent.scroll(window)
+
+    expect(header?.style.maxWidth).toBe('1280px')
   })
 
   it('shows the same notice from the mobile Register control', async () => {

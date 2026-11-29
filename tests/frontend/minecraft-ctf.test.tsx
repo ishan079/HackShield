@@ -100,9 +100,9 @@ describe('Minecraft-themed DEFEND THE VILLAGE CTF page', () => {
       'href',
       '/ctf/defendthevillage/auth'
     )
-    expect(screen.getByRole('link', { name: /About HackShield/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Official Rulebook' })).toHaveAttribute(
       'href',
-      '#about-hackshield'
+      'https://drive.usercontent.google.com/download?id=1L17KmSbV9V5T3Ur8vhkgryD3lHDEHxHI&export=download&confirm=t'
     )
     expect(
       screen.getByRole('heading', { level: 2, name: 'Defend The Village — 2026' })

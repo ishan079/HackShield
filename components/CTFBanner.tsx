@@ -36,10 +36,6 @@ export default function CTFBanner() {
         </div>
 
         <div className="hs-ctf-banner-content">
-          <div className="hs-ctf-banner-kicker">
-            <span className="hs-ctf-banner-dot" aria-hidden="true" />
-            <span>Flagship Event · HackShield CTF 2026</span>
-          </div>
 
           <h2 className="hs-ctf-banner-title">
             <span className="hs-ctf-banner-title-white">Defend</span>{' '}

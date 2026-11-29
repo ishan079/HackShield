@@ -7,7 +7,6 @@ import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Sun, Moon } from 'lucide-react'
 import { useTheme } from '@/context/ThemeContext'
-import { useToast } from '@/context/ToastContext'
 import {
   BUTTON_TAP,
   DURATIONS,
@@ -51,7 +50,6 @@ const ShieldLogo = ({ size = 28 }: { size?: number }) => (
 
 export default function Navbar() {
   const { theme, toggleTheme } = useTheme()
-  const { showToast } = useToast()
   const isDark = theme === 'dark'
   const [scrolled, setScrolled] = useState(false)
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
@@ -69,16 +67,9 @@ export default function Navbar() {
   }
 
   const handleThemeToggle = () => {
-    const nextMode = isDark ? 'light' : 'dark'
     setThemeKnobStretched(true)
     setTimeout(() => setThemeKnobStretched(false), 180)
     toggleTheme()
-    showToast({
-      title: `Switched to ${nextMode} mode`,
-      variant: 'undo',
-      onUndo: () => toggleTheme(),
-      durationMs: 4200,
-    })
   }
 
   useEffect(() => {
@@ -206,8 +197,8 @@ export default function Navbar() {
         <header
           style={{
             pointerEvents: 'auto',
-            width: scrolled ? 'min(860px, calc(100% - 32px))' : '100%',
-            maxWidth: scrolled ? '860px' : '1280px',
+            width: scrolled ? 'min(960px, calc(100% - 32px))' : '100%',
+            maxWidth: scrolled ? '960px' : '1280px',
             height: scrolled ? '54px' : '76px',
             borderRadius: scrolled ? '9999px' : '0px',
             overflow: 'hidden',
@@ -263,23 +254,26 @@ export default function Navbar() {
           }}
         >
           <div
+            className="hs-nav-content"
             style={{
               width: '100%',
               maxWidth: scrolled ? '100%' : '1280px',
               height: '100%',
-              padding: scrolled ? '0 10px 0 22px' : '0 32px',
+              padding: scrolled ? '0 20px 0 24px' : '0 32px',
+              gap: scrolled ? '16px' : '24px',
               margin: '0 auto',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               boxSizing: 'border-box',
               transition:
-                'padding 0.38s cubic-bezier(0.4, 0, 0.2, 1), max-width 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
+                'padding 0.38s cubic-bezier(0.4, 0, 0.2, 1), gap 0.38s cubic-bezier(0.4, 0, 0.2, 1), max-width 0.38s cubic-bezier(0.4, 0, 0.2, 1)',
             }}
           >
             <Link
               href="/"
               transitionTypes={['nav-back']}
+              className="hs-nav-brand"
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -299,6 +293,7 @@ export default function Navbar() {
                 }}
               >
                 <span
+                  className="hs-nav-brand-name"
                   style={{
                     fontFamily: 'var(--font-display)',
                     fontSize: '1.18rem',
@@ -1014,7 +1009,7 @@ export default function Navbar() {
         .hs-join-btn:active {
           transform: scale(0.97) !important;
         }
-        @media (max-width: 920px) {
+        @media (max-width: 1280px) {
           .hs-desktop-nav {
             display: none !important;
           }
@@ -1045,6 +1040,18 @@ export default function Navbar() {
         @media (max-width: 500px) {
           .hs-brand-sub {
             display: none !important;
+          }
+        }
+        @media (max-width: 360px) {
+          .hs-nav-content {
+            padding: 0 8px !important;
+            gap: 8px !important;
+          }
+          .hs-nav-brand {
+            gap: 6px !important;
+          }
+          .hs-nav-brand-name {
+            font-size: 0.9rem !important;
           }
         }
         @media (max-width: 420px) {

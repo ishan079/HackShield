@@ -160,13 +160,7 @@ export default function CommandMenu() {
         keywords: 'theme dark light appearance contrast',
         icon: isDark ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />,
         run: () => {
-          const nextMode = isDark ? 'light' : 'dark'
           toggleTheme()
-          showToast({
-            title: `Switched to ${nextMode} mode`,
-            variant: 'undo',
-            onUndo: () => toggleTheme(),
-          })
         },
       },
       {

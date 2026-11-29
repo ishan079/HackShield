@@ -25,7 +25,6 @@ import {
   Trophy,
   Users,
 } from 'lucide-react'
-import { useTheme } from '@/context/ThemeContext'
 import './minecraft-ctf.css'
 
 type PerfTier = 'high' | 'low'
@@ -241,7 +240,6 @@ function detectPerformanceTier(): PerfTier {
 const EASE_SOOTHING: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
 export default function MinecraftCTFPage() {
-  const { theme } = useTheme()
   const [perfTier, setPerfTier] = useState<PerfTier>('high')
   const [canParallax, setCanParallax] = useState(false)
   const [activeTrack, setActiveTrack] = useState<TrackFilter>('all')
@@ -318,11 +316,20 @@ export default function MinecraftCTFPage() {
   }
 
   const isLowPerf = perfTier === 'low'
+  const cardFloatHandlers = isLowPerf
+    ? {}
+    : {
+        onMouseEnter: (e: React.MouseEvent<HTMLElement>) => {
+          e.currentTarget.style.transform = 'translateY(-4px)'
+        },
+        onMouseLeave: (e: React.MouseEvent<HTMLElement>) => {
+          e.currentTarget.style.transform = 'translateY(0)'
+        },
+      }
 
   return (
     <MotionConfig reducedMotion="user">
       <main className="mc-ctf-page" data-perf={perfTier}>
-        {theme === 'light' && <div className="mc-light-nav-scrim" aria-hidden="true" />}
 
         {/* ── Hero ───────────────────────────────────────────────────────── */}
         <section
@@ -371,15 +378,6 @@ export default function MinecraftCTFPage() {
 
           <div className="mc-hero-inner">
             <div>
-              <motion.div
-                className="mc-eyebrow"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: EASE_SOOTHING }}
-              >
-                <span className="mc-eyebrow-dot" aria-hidden="true" />
-                <span>HackShield · IIT Patna Flagship CTF</span>
-              </motion.div>
 
               <h1 id="mc-hero-heading" className="mc-minecraft-title">
                 <motion.span
@@ -428,8 +426,11 @@ export default function MinecraftCTFPage() {
                   <span>Participate Now</span>
                   <ArrowRight size={15} aria-hidden="true" />
                 </Link>
-                <a href="#about-hackshield" className="mc-btn-secondary">
-                  <span>About HackShield</span>
+                <a
+                  href="https://drive.usercontent.google.com/download?id=1L17KmSbV9V5T3Ur8vhkgryD3lHDEHxHI&export=download&confirm=t"
+                  className="mc-btn-secondary"
+                >
+                  <span>Official Rulebook</span>
                 </a>
               </motion.div>
             </div>
@@ -471,6 +472,7 @@ export default function MinecraftCTFPage() {
             aria-labelledby="mc-flagship-heading"
             initial={{ opacity: 0, y: isLowPerf ? 12 : 20 }}
             whileInView={{ opacity: 1, y: 0 }}
+            {...cardFloatHandlers}
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.55, ease: EASE_SOOTHING }}
           >
@@ -483,9 +485,9 @@ export default function MinecraftCTFPage() {
                   style={{
                     fontSize: 'clamp(1.75rem, 3.2vw, 2.5rem)',
                     margin: '0 0 14px',
-                    color: '#ffffff',
+                    color: 'var(--mc-text-primary)',
                     lineHeight: 1.05,
-                    textShadow: '0 3px 0 #1e293b',
+                    textShadow: 'var(--mc-text-shadow)',
                   }}
                 >
                   Defend The Village — 2026
@@ -495,7 +497,7 @@ export default function MinecraftCTFPage() {
                   style={{
                     fontSize: '0.98rem',
                     lineHeight: 1.75,
-                    color: 'rgba(226, 232, 240, 0.82)',
+                    color: 'var(--mc-text-secondary)',
                     margin: '0 0 24px',
                     maxWidth: '580px',
                   }}
@@ -509,19 +511,19 @@ export default function MinecraftCTFPage() {
 
                 <div className="mc-spec-grid">
                   <div className="mc-spec-item">
-                    <Calendar size={16} color="#7dd3fc" aria-hidden="true" />
+                    <Calendar size={16} color="var(--mc-ice-bright)" aria-hidden="true" />
                     <span>December 12, 2026 · 5:00 PM IST</span>
                   </div>
                   <div className="mc-spec-item">
-                    <Clock size={16} color="#38bdf8" aria-hidden="true" />
+                    <Clock size={16} color="var(--mc-ice)" aria-hidden="true" />
                     <span>24 Hours · Jeopardy</span>
                   </div>
                   <div className="mc-spec-item">
-                    <Users size={16} color="#34d399" aria-hidden="true" />
+                    <Users size={16} color="var(--color-green)" aria-hidden="true" />
                     <span>Teams of 1–4</span>
                   </div>
                   <div className="mc-spec-item">
-                    <Trophy size={16} color="#fbbf24" aria-hidden="true" />
+                    <Trophy size={16} color="var(--color-amber)" aria-hidden="true" />
                     <span>Goodies &amp; Sponsor Interviews</span>
                   </div>
                 </div>
@@ -585,7 +587,7 @@ export default function MinecraftCTFPage() {
                   maxWidth: '420px',
                   fontSize: '0.94rem',
                   lineHeight: 1.6,
-                  color: 'rgba(203, 213, 225, 0.78)',
+                  color: 'var(--mc-text-muted)',
                 }}
               >
                 From squad setup to final standings in four straightforward
@@ -600,6 +602,7 @@ export default function MinecraftCTFPage() {
                   className="mc-step-card"
                   initial={{ opacity: 0, y: isLowPerf ? 8 : 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
+                  {...cardFloatHandlers}
                   viewport={{ once: true, amount: 0.15 }}
                   transition={{
                     duration: 0.42,
@@ -612,7 +615,7 @@ export default function MinecraftCTFPage() {
                     className="mc-minecraft-subhead"
                     style={{
                       fontSize: '1.08rem',
-                      color: '#ffffff',
+                      color: 'var(--mc-text-primary)',
                       margin: '0 0 8px',
                     }}
                   >
@@ -623,7 +626,7 @@ export default function MinecraftCTFPage() {
                       margin: 0,
                       fontSize: '0.88rem',
                       lineHeight: 1.6,
-                      color: 'rgba(203, 213, 225, 0.78)',
+                      color: 'var(--mc-text-muted)',
                     }}
                   >
                     {phase.desc}
@@ -652,33 +655,9 @@ export default function MinecraftCTFPage() {
                   CTF Categories
                 </h2>
               </div>
-              <p
-                style={{
-                  margin: 0,
-                  maxWidth: '440px',
-                  fontSize: '0.94rem',
-                  lineHeight: 1.6,
-                  color: 'rgba(203, 213, 225, 0.78)',
-                }}
-              >
-                Nine offensive, defensive, and analytical security tracks across
-                40+ original challenges.
-              </p>
             </motion.div>
 
-            <div className="mc-filter-bar" role="group" aria-label="Filter CTF categories by track">
-              {TRACK_FILTERS.map((filter) => (
-                <button
-                  key={filter.id}
-                  type="button"
-                  aria-pressed={activeTrack === filter.id}
-                  className="mc-filter-btn"
-                  onClick={() => setActiveTrack(filter.id)}
-                >
-                  {filter.label}
-                </button>
-              ))}
-            </div>
+            
 
             <div className="mc-disciplines-grid">
               {filteredDisciplines.map((item, idx) => (
@@ -687,6 +666,7 @@ export default function MinecraftCTFPage() {
                   className="mc-discipline-card"
                   initial={{ opacity: 0, y: isLowPerf ? 8 : 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
+                  {...cardFloatHandlers}
                   viewport={{ once: true, amount: 0.12 }}
                   transition={{
                     duration: 0.4,
@@ -718,7 +698,7 @@ export default function MinecraftCTFPage() {
                       className="mc-minecraft-subhead"
                       style={{
                         fontSize: '1.14rem',
-                        color: '#ffffff',
+                        color: 'var(--mc-text-primary)',
                         margin: '0 0 8px',
                       }}
                     >
@@ -729,7 +709,7 @@ export default function MinecraftCTFPage() {
                       style={{
                         fontSize: '0.9rem',
                         lineHeight: 1.62,
-                        color: 'rgba(203, 213, 225, 0.78)',
+                        color: 'var(--mc-text-muted)',
                         margin: 0,
                       }}
                     >
@@ -759,6 +739,7 @@ export default function MinecraftCTFPage() {
               style={{ padding: '28px' }}
               initial={{ opacity: 0, y: isLowPerf ? 10 : 16 }}
               whileInView={{ opacity: 1, y: 0 }}
+              {...cardFloatHandlers}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.48, ease: EASE_SOOTHING }}
             >
@@ -769,9 +750,9 @@ export default function MinecraftCTFPage() {
                 className="mc-minecraft-subhead"
                 style={{
                   fontSize: '1.45rem',
-                  color: '#ffffff',
+                  color: 'var(--mc-text-primary)',
                   margin: '0 0 18px',
-                  textShadow: '0 2px 0 #1e293b',
+                  textShadow: 'var(--mc-text-shadow-sm)',
                 }}
               >
                 Competition Guidelines
@@ -786,19 +767,19 @@ export default function MinecraftCTFPage() {
                   gap: '12px',
                   fontSize: '0.92rem',
                   lineHeight: 1.6,
-                  color: 'rgba(226, 232, 240, 0.82)',
+                  color: 'var(--mc-text-secondary)',
                 }}
               >
                 <li style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <CheckCircle2 size={17} color="#34d399" style={{ marginTop: '3px', flexShrink: 0 }} aria-hidden="true" />
+                  <CheckCircle2 size={17} color="var(--color-green)" style={{ marginTop: '3px', flexShrink: 0 }} aria-hidden="true" />
                   <span>Compete solo or in squads of up to 4 members; one account per participant.</span>
                 </li>
                 <li style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <CheckCircle2 size={17} color="#34d399" style={{ marginTop: '3px', flexShrink: 0 }} aria-hidden="true" />
+                  <CheckCircle2 size={17} color="var(--color-green)" style={{ marginTop: '3px', flexShrink: 0 }} aria-hidden="true" />
                   <span>Keep exploitation strictly within designated challenge containers—no platform attacks or DoS.</span>
                 </li>
                 <li style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <CheckCircle2 size={17} color="#34d399" style={{ marginTop: '3px', flexShrink: 0 }} aria-hidden="true" />
+                  <CheckCircle2 size={17} color="var(--color-green)" style={{ marginTop: '3px', flexShrink: 0 }} aria-hidden="true" />
                   <span>Do not share flags, direct payloads, or live solutions while the 24-hour window is active.</span>
                 </li>
               </ul>
@@ -815,6 +796,7 @@ export default function MinecraftCTFPage() {
               }}
               initial={{ opacity: 0, y: isLowPerf ? 10 : 16 }}
               whileInView={{ opacity: 1, y: 0 }}
+              {...cardFloatHandlers}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.48, delay: isLowPerf ? 0 : 0.06, ease: EASE_SOOTHING }}
             >
@@ -826,9 +808,9 @@ export default function MinecraftCTFPage() {
                   className="mc-minecraft-subhead"
                   style={{
                     fontSize: '1.45rem',
-                    color: '#ffffff',
+                    color: 'var(--mc-text-primary)',
                     margin: '0 0 12px',
-                    textShadow: '0 2px 0 #1e293b',
+                    textShadow: 'var(--mc-text-shadow-sm)',
                   }}
                 >
                   Prepare With HackShield
@@ -838,20 +820,20 @@ export default function MinecraftCTFPage() {
                   style={{
                     padding: '13px 15px',
                     borderRadius: '10px',
-                    background: 'rgba(255, 255, 255, 0.03)',
+                    background: 'var(--mc-surface-subtle)',
                     border: '1px solid var(--mc-border-soft)',
                     marginBottom: '14px',
                   }}
                 >
-                  <div style={{ fontWeight: 700, fontSize: '0.94rem', color: '#ffffff', marginBottom: '3px' }}>
+                  <div style={{ fontWeight: 700, fontSize: '0.94rem', color: 'var(--mc-text-primary)', marginBottom: '3px' }}>
                     Previous Flagship: Rookie CTF 2026
                   </div>
-                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', color: 'rgba(148, 163, 184, 0.92)' }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', color: 'var(--mc-text-subtle)' }}>
                     June 5–6, 2026 · Jeopardy Style · 100+ Teams · Writeups Available
                   </div>
                 </div>
 
-                <p style={{ margin: 0, fontSize: '0.92rem', lineHeight: 1.62, color: 'rgba(203, 213, 225, 0.78)' }}>
+                <p style={{ margin: 0, fontSize: '0.92rem', lineHeight: 1.62, color: 'var(--mc-text-muted)' }}>
                   Sharpen fundamentals through our 6-week curriculum and curated
                   security toolkit before tournament day.
                 </p>
@@ -881,6 +863,7 @@ export default function MinecraftCTFPage() {
               style={{ padding: 'clamp(26px, 4vw, 40px)' }}
               initial={{ opacity: 0, y: isLowPerf ? 10 : 16 }}
               whileInView={{ opacity: 1, y: 0 }}
+              {...cardFloatHandlers}
               viewport={{ once: true, amount: 0.15 }}
               transition={{ duration: 0.48, ease: EASE_SOOTHING }}
             >
@@ -889,7 +872,7 @@ export default function MinecraftCTFPage() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '8px',
-                  color: '#7dd3fc',
+                  color: 'var(--mc-ice-bright)',
                   marginBottom: '10px',
                   fontFamily: 'var(--font-mono)',
                   fontSize: '0.74rem',
@@ -907,10 +890,10 @@ export default function MinecraftCTFPage() {
                 className="mc-minecraft-subhead"
                 style={{
                   fontSize: 'clamp(1.6rem, 3vw, 2.25rem)',
-                  color: '#ffffff',
+                  color: 'var(--mc-text-primary)',
                   margin: '0 0 14px',
                   lineHeight: 1.08,
-                  textShadow: '0 3px 0 #1e293b',
+                  textShadow: 'var(--mc-text-shadow)',
                 }}
               >
                 Demystifying cybersecurity from kernel to cloud.
@@ -920,7 +903,7 @@ export default function MinecraftCTFPage() {
                 style={{
                   fontSize: '0.98rem',
                   lineHeight: 1.75,
-                  color: 'rgba(226, 232, 240, 0.84)',
+                  color: 'var(--mc-text-secondary)',
                   margin: '0 0 16px',
                 }}
               >
@@ -934,7 +917,7 @@ export default function MinecraftCTFPage() {
                 style={{
                   fontSize: '0.96rem',
                   lineHeight: 1.75,
-                  color: 'rgba(203, 213, 225, 0.78)',
+                  color: 'var(--mc-text-muted)',
                   margin: '0 0 24px',
                 }}
               >
@@ -977,6 +960,7 @@ export default function MinecraftCTFPage() {
                   className="mc-discipline-card"
                   initial={{ opacity: 0, y: isLowPerf ? 8 : 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
+                  {...cardFloatHandlers}
                   viewport={{ once: true, amount: 0.12 }}
                   transition={{
                     duration: 0.4,
@@ -1008,7 +992,7 @@ export default function MinecraftCTFPage() {
                       className="mc-minecraft-subhead"
                       style={{
                         fontSize: '1.14rem',
-                        color: '#ffffff',
+                        color: 'var(--mc-text-primary)',
                         margin: '0 0 8px',
                       }}
                     >
@@ -1019,7 +1003,7 @@ export default function MinecraftCTFPage() {
                       style={{
                         fontSize: '0.9rem',
                         lineHeight: 1.62,
-                        color: 'rgba(203, 213, 225, 0.78)',
+                        color: 'var(--mc-text-muted)',
                         margin: 0,
                       }}
                     >
@@ -1045,6 +1029,7 @@ export default function MinecraftCTFPage() {
             }}
             initial={{ opacity: 0, y: isLowPerf ? 10 : 16 }}
             whileInView={{ opacity: 1, y: 0 }}
+            {...cardFloatHandlers}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.48, ease: EASE_SOOTHING }}
           >
@@ -1056,9 +1041,9 @@ export default function MinecraftCTFPage() {
                 className="mc-minecraft-subhead"
                 style={{
                   fontSize: 'clamp(1.35rem, 2.5vw, 1.85rem)',
-                  color: '#ffffff',
+                  color: 'var(--mc-text-primary)',
                   margin: '0 0 6px',
-                  textShadow: '0 2px 0 #1e293b',
+                  textShadow: 'var(--mc-text-shadow-sm)',
                 }}
               >
                 Find the Pattern. Find the People.
@@ -1068,7 +1053,7 @@ export default function MinecraftCTFPage() {
                   margin: 0,
                   fontSize: '0.94rem',
                   lineHeight: 1.6,
-                  color: 'rgba(203, 213, 225, 0.78)',
+                  color: 'var(--mc-text-muted)',
                 }}
               >
                 Join HackShield on WhatsApp for event updates, workshops, and

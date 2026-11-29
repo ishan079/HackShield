@@ -19,6 +19,11 @@ export default function nextConfig(phase) {
           destination: '/ctf?type=mini',
           permanent: false,
         },
+        {
+          source: '/register',
+          destination: 'https://hackshield.stciitphybrid.in/ctf/defendthevillage/auth',
+          permanent: false,
+        },
       ]
     },
   }

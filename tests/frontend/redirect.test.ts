@@ -7,8 +7,8 @@ import nextConfig from '@/next.config.mjs'
 
 import RegisterPage from '@/app/register/page'
 
-describe('Registration closed routing', () => {
-  it('redirects the retired Mini CTF direct-registration link before the page renders', async () => {
+describe('Registration routing', () => {
+  it('redirects retired registration links before their pages render', async () => {
     const config = nextConfig('phase-production-build')
     expect(config.redirects).toBeDefined()
 
@@ -24,6 +24,11 @@ describe('Registration closed routing', () => {
           },
         ],
         destination: '/ctf?type=mini',
+        permanent: false,
+      },
+      {
+        source: '/register',
+        destination: 'https://hackshield.stciitphybrid.in/ctf/defendthevillage/auth',
         permanent: false,
       },
     ])

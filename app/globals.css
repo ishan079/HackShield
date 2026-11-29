@@ -1273,6 +1273,40 @@ p, .hs-prose {
   -webkit-mask-image: linear-gradient(to right, black 0%, black 100%);
 }
 
+/* 16. Directional Grid Theme Transition */
+.hs-theme-grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  display: grid;
+  overflow: hidden;
+}
+
+.hs-theme-grid-cell {
+  opacity: 1;
+  transform: scale(1);
+  will-change: transform, opacity;
+  animation: hs-theme-tile-reveal 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes hs-theme-tile-reveal {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-theme-grid-overlay {
+    display: none !important;
+  }
+}
+
 
 
 
