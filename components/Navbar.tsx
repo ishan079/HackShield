@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
@@ -11,12 +11,10 @@ import {
   BUTTON_TAP,
   DURATIONS,
   EASE_EXIT,
-  EASE_IN_OUT,
   EASE_OUT,
   HANDHELD_SPRING,
   ICON_MORPH_VARIANTS,
   NO_BOUNCE_SPRING,
-  getTriggerTransformOrigin,
 } from '@/lib/motion'
 import { NavLinkItem } from '@/types'
 
@@ -54,17 +52,8 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [registrationNoticeOpen, setRegistrationNoticeOpen] = useState(false)
-  const [noticeOrigin, setNoticeOrigin] = useState('center center')
   const [themeKnobStretched, setThemeKnobStretched] = useState(false)
-  const registrationNoticeCloseRef = useRef<HTMLButtonElement>(null)
   const pathname = usePathname()
-
-  const openRegistrationNotice = (triggerEl?: HTMLElement | null) => {
-    setNoticeOrigin(getTriggerTransformOrigin(triggerEl))
-    setMobileMenuOpen(false)
-    setRegistrationNoticeOpen(true)
-  }
 
   const handleThemeToggle = () => {
     setThemeKnobStretched(true)
@@ -88,17 +77,6 @@ export default function Navbar() {
       document.body.style.overflow = ''
     }
   }, [mobileMenuOpen])
-
-  useEffect(() => {
-    if (!registrationNoticeOpen) return
-
-    registrationNoticeCloseRef.current?.focus()
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setRegistrationNoticeOpen(false)
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [registrationNoticeOpen])
 
   return (
     <>
@@ -124,11 +102,10 @@ export default function Navbar() {
           transition: 'padding 0.38s cubic-bezier(0.16, 1, 0.3, 1), gap 0.38s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
-        <button
-          type="button"
-          onClick={(e) => openRegistrationNotice(e.currentTarget)}
+        <Link
+          href="/ctf/defendthevillage/auth"
           className="hs-register-overlay-btn"
-          aria-label="Registration is currently unavailable"
+          aria-label="Register for Defend The Village"
           style={{
             pointerEvents: 'auto',
             display: 'inline-flex',
@@ -193,7 +170,7 @@ export default function Navbar() {
           >
             ↗
           </span>
-        </button>
+        </Link>
 
         <header
           style={{
@@ -843,10 +820,10 @@ export default function Navbar() {
                   gap: '10px',
                 }}
               >
-                <motion.button
-                  type="button"
-                  whileTap={BUTTON_TAP}
-                  onClick={(e) => openRegistrationNotice(e.currentTarget)}
+                <Link
+                  href="/ctf/defendthevillage/auth"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="hs-pressable"
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -869,7 +846,7 @@ export default function Navbar() {
                 >
                   <span>Register</span>
                   <span>↗</span>
-                </motion.button>
+                </Link>
                 <a
                   href="https://chat.whatsapp.com/Kk4EPaNeHkp8oNQZ8O0ZR7"
                   target="_blank"
@@ -898,103 +875,6 @@ export default function Navbar() {
               </div>
             </motion.div>
           </>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {registrationNoticeOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: DURATIONS.exit, ease: EASE_EXIT } }}
-            transition={{ duration: DURATIONS.enter, ease: EASE_OUT }}
-            onMouseDown={() => setRegistrationNoticeOpen(false)}
-            style={{
-              position: 'fixed',
-              inset: 0,
-              zIndex: 1100,
-              display: 'grid',
-              placeItems: 'center',
-              padding: '24px',
-              background: 'rgba(0, 0, 0, 0.56)',
-              backdropFilter: 'blur(10px)',
-              WebkitBackdropFilter: 'blur(10px)',
-            }}
-          >
-            <motion.section
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="registration-notice-title"
-              initial={{ opacity: 0, scale: 0.95, y: 8 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{
-                opacity: 0,
-                scale: 0.95,
-                y: 6,
-                transition: { duration: DURATIONS.exit, ease: EASE_EXIT },
-              }}
-              transition={{ duration: DURATIONS.enter, ease: EASE_OUT }}
-              onMouseDown={(event) => event.stopPropagation()}
-              style={{
-                transformOrigin: noticeOrigin,
-                width: 'min(100%, 460px)',
-                padding: '32px',
-                borderRadius: '24px',
-                textAlign: 'left',
-                background: 'var(--bg-card)',
-                border: '1px solid var(--border-subtle)',
-                boxShadow: 'var(--shadow-layered-lg)',
-              }}
-            >
-              <p
-                style={{
-                  margin: '0 0 10px',
-                  color: 'var(--accent)',
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '0.78rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.12em',
-                }}
-              >
-                REGISTRATION STATUS
-              </p>
-              <h2
-                id="registration-notice-title"
-                style={{ margin: '0 0 12px', lineHeight: 1.2 }}
-              >
-                No current event registrations are active.
-              </h2>
-              <p
-                style={{
-                  margin: '0 0 24px',
-                  color: 'var(--text-secondary)',
-                  lineHeight: 1.65,
-                  fontWeight: 400,
-                }}
-              >
-                Please check back when the next HackShield event is announced.
-              </p>
-              <motion.button
-                ref={registrationNoticeCloseRef}
-                type="button"
-                whileTap={BUTTON_TAP}
-                onClick={() => setRegistrationNoticeOpen(false)}
-                className="hs-hit-slop"
-                style={{
-                  border: 'none',
-                  borderRadius: '9999px',
-                  padding: '12px 22px',
-                  background: 'var(--accent)',
-                  color: '#ffffff',
-                  cursor: 'pointer',
-                  fontFamily: 'inherit',
-                  fontWeight: 700,
-                }}
-              >
-                Got it
-              </motion.button>
-            </motion.section>
-          </motion.div>
         )}
       </AnimatePresence>
 

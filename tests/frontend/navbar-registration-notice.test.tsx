@@ -18,21 +18,16 @@ import Navbar from '@/components/Navbar'
 describe('Navbar registration status', () => {
   afterEach(() => cleanup())
 
-  it('keeps the desktop Register control in place and shows the closed-registration notice', async () => {
-    const user = userEvent.setup()
+  it('links the desktop Register control to the Defend The Village auth portal', () => {
     render(<Navbar />)
 
-    await user.click(
-      screen.getByRole('button', { name: 'Registration is currently unavailable' })
+    const registerLink = screen.getByRole('link', {
+      name: 'Register for Defend The Village',
+    })
+    expect(registerLink).toHaveAttribute(
+      'href',
+      '/ctf/defendthevillage/auth'
     )
-
-    expect(screen.getByRole('dialog')).toHaveTextContent(
-      'No current event registrations are active.'
-    )
-    expect(screen.getByRole('button', { name: 'Got it' })).toHaveFocus()
-
-    await user.keyboard('{Escape}')
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
   it('widens the header and adds padding when the page is scrolled', () => {
@@ -56,15 +51,18 @@ describe('Navbar registration status', () => {
     expect(header?.style.maxWidth).toBe('1280px')
   })
 
-  it('shows the same notice from the mobile Register control', async () => {
+  it('links the mobile Register control to the Defend The Village auth portal', async () => {
     const user = userEvent.setup()
     render(<Navbar />)
 
     await user.click(screen.getByLabelText('Toggle navigation menu'))
-    await user.click(screen.getByRole('button', { name: /^Register/ }))
-
-    expect(screen.getByRole('dialog')).toHaveTextContent(
-      'No current event registrations are active.'
-    )
+    const registerLinks = screen.getAllByRole('link', { name: /^Register/ })
+    expect(registerLinks.length).toBeGreaterThanOrEqual(2)
+    for (const link of registerLinks) {
+      expect(link).toHaveAttribute(
+        'href',
+        '/ctf/defendthevillage/auth'
+      )
+    }
   })
 })

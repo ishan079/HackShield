@@ -51,6 +51,7 @@
   --mc-auth-error-color: var(--color-red);
   --mc-auth-field-error: var(--color-red);
   --mc-auth-success-color: var(--mc-ice-bright);
+  --mc-rulebook-hint: #fcd34d;
   --mc-hero-vignette:
     linear-gradient(
       90deg,
@@ -141,6 +142,7 @@
   --mc-auth-error-color: #be123c;
   --mc-auth-field-error: #e11d48;
   --mc-auth-success-color: #0369a1;
+  --mc-rulebook-hint: #78350f;
   --mc-hero-vignette:
     linear-gradient(
       90deg,
@@ -1026,7 +1028,30 @@
 
 .mc-rulebook-declaration input { margin: 3px 0 0; accent-color: #38bdf8; }
 .mc-rulebook-declaration.disabled { color: rgba(148, 163, 184, 0.72); cursor: not-allowed; }
-.mc-rulebook-hint { margin: 0 0 14px; color: #fcd34d; font-size: 0.78rem; line-height: 1.4; }
+.mc-rulebook-hint { margin: 0 0 14px; color: var(--mc-rulebook-hint); font-size: 0.78rem; line-height: 1.4; }
+
+[data-theme="light"] .mc-rulebook-button {
+  border-color: rgba(2, 132, 199, 0.38);
+  background: rgba(2, 132, 199, 0.1);
+  color: #0369a1;
+}
+
+[data-theme="light"] .mc-rulebook-button:hover {
+  background: rgba(2, 132, 199, 0.18);
+}
+
+[data-theme="light"] .mc-rulebook-declaration {
+  color: #0f172a;
+}
+
+[data-theme="light"] .mc-rulebook-declaration.disabled {
+  color: #475569;
+}
+
+[data-theme="light"] .mc-rulebook-hint {
+  color: #78350f;
+  font-weight: 700;
+}
 
 .mc-rulebook-overlay {
   position: fixed;
