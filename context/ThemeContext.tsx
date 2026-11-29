@@ -5,7 +5,7 @@ import { Theme, ThemeContextType } from '@/types'
 
 const ThemeContext = createContext<ThemeContextType>({
   theme: 'dark',
-  toggleTheme: () => {},
+  toggleTheme: () => { },
 })
 
 interface GridTransitionState {
@@ -85,18 +85,18 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const cells = gridTransition
     ? Array.from({ length: gridTransition.cols * gridTransition.rows }, (_, index) => {
-        const row = Math.floor(index / gridTransition.cols)
-        const col = index % gridTransition.cols
-        const maxDiagonal = gridTransition.rows - 1 + (gridTransition.cols - 1)
-        // Dark -> Light: top-left (0,0) to bottom-right
-        // Light -> Dark: top-right (0,cols-1) to bottom-left
-        const diagonal =
-          gridTransition.targetTheme === 'light'
-            ? row + col
-            : row + (gridTransition.cols - 1 - col)
-        const delayMs = maxDiagonal > 0 ? Math.round((diagonal / maxDiagonal) * 280) : 0
-        return { index, delayMs }
-      })
+      const row = Math.floor(index / gridTransition.cols)
+      const col = index % gridTransition.cols
+      const maxDiagonal = gridTransition.rows - 1 + (gridTransition.cols - 1)
+      // Dark -> Light: top-left (0,0) to bottom-right
+      // Light -> Dark: top-right (0,cols-1) to bottom-left
+      const diagonal =
+        gridTransition.targetTheme === 'light'
+          ? row + col
+          : row + (gridTransition.cols - 1 - col)
+      const delayMs = maxDiagonal > 0 ? Math.round((diagonal / maxDiagonal) * 280) : 0
+      return { index, delayMs }
+    })
     : null
 
   return (
