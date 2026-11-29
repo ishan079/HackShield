@@ -3,7 +3,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { MotionConfig, motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, BookOpen, GraduationCap, Hash, Mail, User } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, FileText, GraduationCap, Hash, Mail, User } from 'lucide-react'
+import DefendVillageRulebookModal from '@/components/DefendVillageRulebookModal'
 import { api } from '@/lib/api'
 import { MINI_CTF_SUBJECTS, type MiniCtfSubject } from '@/types/api'
 import '../minecraft-ctf.css'
@@ -43,6 +44,9 @@ export default function MinecraftCTFAuthPage() {
   const [form, setForm] = useState<Form>({ fullName: '', rollNumber: '', subject: '', semester: '', email: '', ctfdUsername: '', mobileNumber: '' })
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
   const [submitting, setSubmitting] = useState(false)
+  const [rulebookOpen, setRulebookOpen] = useState(false)
+  const [hasViewedRulebook, setHasViewedRulebook] = useState(false)
+  const [agreedToRulebook, setAgreedToRulebook] = useState(false)
   const [status, setStatus] = useState<{ kind: 'idle' | 'error' | 'success'; text: string }>({ kind: 'idle', text: '' })
 
   useEffect(() => { window.scrollTo(0, 0); setPerfTier(detectPerformanceTier()) }, [])
@@ -65,6 +69,10 @@ export default function MinecraftCTFAuthPage() {
     const nextErrors = Object.fromEntries((Object.keys(form) as Field[]).map((field) => [field, fieldError(field, form)]).filter(([, error]) => error)) as Partial<Record<Field, string>>
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length) return
+    if (!hasViewedRulebook || !agreedToRulebook) {
+      setStatus({ kind: 'error', text: 'View the rulebook and accept the declaration before registering.' })
+      return
+    }
     setSubmitting(true)
     const result = await api.preRegisterFlagship({
       fullName: form.fullName.trim(), rollNumber: form.rollNumber.trim(), subject: form.subject as MiniCtfSubject,
@@ -92,11 +100,20 @@ export default function MinecraftCTFAuthPage() {
             <div className="mc-auth-field"><label className="mc-auth-label" htmlFor="mc-reg-email">Institute Email</label><div className="mc-auth-input-wrap"><span className="mc-auth-input-icon"><Mail size={16} /></span><input id="mc-reg-email" type="email" inputMode="email" autoComplete="email" maxLength={254} required placeholder="you@iitp.ac.in" {...inputProps('email')} /></div>{error('email')}</div>
             <div className="mc-auth-field"><label className="mc-auth-label" htmlFor="mc-reg-username">CTFd Username</label><div className="mc-auth-input-wrap"><span className="mc-auth-input-icon"><User size={16} /></span><input id="mc-reg-username" type="text" autoComplete="username" minLength={3} maxLength={64} required placeholder="Choose a unique username" {...inputProps('ctfdUsername')} /></div>{error('ctfdUsername')}</div>
             <div className="mc-auth-field"><label className="mc-auth-label" htmlFor="mc-reg-mobile">Mobile Number</label><div className="mc-auth-input-wrap"><span className="mc-auth-input-icon"><Hash size={16} /></span><input id="mc-reg-mobile" type="tel" inputMode="numeric" autoComplete="tel" maxLength={10} required placeholder="10-digit mobile number" {...inputProps('mobileNumber')} /></div>{error('mobileNumber')}</div>
-            <button type="submit" className="mc-btn-primary" disabled={submitting} style={{ width: '100%', marginTop: 8 }}><span>{submitting ? 'Registering…' : 'Submit Registration'}</span><ArrowRight size={15} aria-hidden="true" /></button>
+            <button type="button" className="mc-rulebook-button" onClick={() => { setHasViewedRulebook(true); setRulebookOpen(true) }}>
+              <FileText size={17} aria-hidden="true" /><span>{hasViewedRulebook ? 'View Rulebook Again' : 'View Official Rulebook'}</span>
+            </button>
+            <label className={`mc-rulebook-declaration${hasViewedRulebook ? '' : ' disabled'}`}>
+              <input type="checkbox" checked={agreedToRulebook} disabled={!hasViewedRulebook} onChange={(event) => setAgreedToRulebook(event.target.checked)} />
+              <span>I have read the rulebook and agree to follow its rules during Defend The Village.</span>
+            </label>
+            {!hasViewedRulebook && <p className="mc-rulebook-hint">Open the rulebook once to unlock the declaration and registration.</p>}
+            <button type="submit" className="mc-btn-primary" disabled={submitting || !hasViewedRulebook || !agreedToRulebook} style={{ width: '100%', marginTop: 8 }}><span>{submitting ? 'Registering…' : 'Submit Registration'}</span><ArrowRight size={15} aria-hidden="true" /></button>
           </form>
           {status.kind !== 'idle' && <div role="status" aria-live="polite" className={`mc-auth-status ${status.kind}`}>{status.text}</div>}
         </motion.div>
       </div>
     </section>
+    <DefendVillageRulebookModal isOpen={rulebookOpen} onClose={() => setRulebookOpen(false)} />
   </main></MotionConfig>
 }
