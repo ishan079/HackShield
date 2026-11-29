@@ -319,13 +319,13 @@ export default function MinecraftCTFPage() {
   const cardFloatHandlers = isLowPerf
     ? {}
     : {
-        onMouseEnter: (e: React.MouseEvent<HTMLElement>) => {
-          e.currentTarget.style.transform = 'translateY(-4px)'
-        },
-        onMouseLeave: (e: React.MouseEvent<HTMLElement>) => {
-          e.currentTarget.style.transform = 'translateY(0)'
-        },
-      }
+      onMouseEnter: (e: React.MouseEvent<HTMLElement>) => {
+        e.currentTarget.style.transform = 'translateY(-4px)'
+      },
+      onMouseLeave: (e: React.MouseEvent<HTMLElement>) => {
+        e.currentTarget.style.transform = 'translateY(0)'
+      },
+    }
 
   return (
     <MotionConfig reducedMotion="user">
@@ -657,7 +657,7 @@ export default function MinecraftCTFPage() {
               </div>
             </motion.div>
 
-            
+
 
             <div className="mc-disciplines-grid">
               {filteredDisciplines.map((item, idx) => (
