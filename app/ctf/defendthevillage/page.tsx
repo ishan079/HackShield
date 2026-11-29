@@ -329,7 +329,7 @@ export default function MinecraftCTFPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="mc-ctf-page" data-perf={perfTier}>
+      <main id="main-content" className="mc-ctf-page" data-perf={perfTier}>
 
         {/* ── Hero ───────────────────────────────────────────────────────── */}
         <section

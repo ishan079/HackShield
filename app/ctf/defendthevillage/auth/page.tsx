@@ -85,7 +85,7 @@ export default function MinecraftCTFAuthPage() {
   }
   const error = (field: Field) => errors[field] && <p id={`${field}-error`} className="mc-auth-field-error" role="alert">{errors[field]}</p>
 
-  return <MotionConfig reducedMotion="user"><main className="mc-ctf-page" data-perf={perfTier}>
+  return <MotionConfig reducedMotion="user"><main id="main-content" className="mc-ctf-page" data-perf={perfTier}>
     <section className="mc-auth-shell" aria-labelledby="mc-auth-heading"><div className="mc-auth-backdrop" aria-hidden="true"><img src="/minecraft-ctf-backdrop.jpg" alt="" className="mc-auth-bg-img" /><div className="mc-auth-scrim" /></div>
       <div className="mc-auth-container"><Link href="/ctf/defendthevillage" className="mc-auth-back"><ArrowLeft size={15} aria-hidden="true" />Back to Defend The Village</Link>
         <motion.div className="mc-auth-card" initial={{ opacity: 0, y: perfTier === 'low' ? 10 : 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: EASE_OUT }}>

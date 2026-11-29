@@ -130,7 +130,8 @@ export default function ProgramsPage() {
     ]
 
     return (
-        <div
+        <main
+            id="main-content"
             style={{
                 position: 'relative',
                 zIndex: 1,
@@ -580,7 +581,7 @@ export default function ProgramsPage() {
                     </motion.div>
                 </div>
             </div>
-        </div>
+        </main>
     )
 }
 

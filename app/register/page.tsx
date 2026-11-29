@@ -3,6 +3,7 @@ import Link from 'next/link'
 export default function RegisterPage() {
   return (
     <main
+      id="main-content"
       style={{
         minHeight: '100vh',
         display: 'grid',

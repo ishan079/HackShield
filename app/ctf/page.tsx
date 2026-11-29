@@ -199,7 +199,8 @@ function CTFContent() {
     }]
 
     return (
-        <div
+        <main
+            id="main-content"
             style={{
                 position: 'relative',
                 zIndex: 1,
@@ -1220,7 +1221,7 @@ function CTFContent() {
                 isOpen={isRulebookOpen}
                 onClose={() => setIsRulebookOpen(false)}
             />
-        </div>
+        </main>
     )
 }
 

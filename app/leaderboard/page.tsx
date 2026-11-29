@@ -8,7 +8,7 @@ export default async function LeaderboardPage() {
   const entries: readonly PwnCollegeLeaderboardEntry[] = FROZEN_MINI_CTF_LEADERBOARD
 
   return (
-    <main style={{ minHeight: '100vh', padding: '150px 24px 90px' }}>
+    <main id="main-content" style={{ minHeight: '100vh', padding: '150px 24px 90px' }}>
       <section style={{ width: 'min(920px, 100%)', margin: '0 auto' }}>
         <Link
           href="/ctf?type=mini"

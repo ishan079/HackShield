@@ -444,7 +444,6 @@ export default function Navbar() {
                   transition:
                     'border-color 0.2s ease, color 0.2s ease, background-color 0.3s ease',
                   flexShrink: 0,
-                  outline: 'none',
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.borderColor = 'var(--accent)'
@@ -571,6 +570,7 @@ export default function Navbar() {
               <button
                 type="button"
                 aria-label="Toggle navigation menu"
+                aria-expanded={mobileMenuOpen}
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 className="hs-mobile-toggle hs-hit-slop"
                 style={{

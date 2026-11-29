@@ -59,6 +59,9 @@ export default function RootLayout({
                 transition: 'background-color 0.28s cubic-bezier(0.16, 1, 0.3, 1), color 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
               }}
             >
+              <a href="#main-content" className="hs-skip-link">
+                Skip to main content
+              </a>
               <GrainOverlay />
               <MouseSpotlight />
               <Navbar />

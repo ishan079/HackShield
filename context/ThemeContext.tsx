@@ -62,9 +62,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       return
     }
 
-    const tileSize = window.innerWidth < 768 ? 42 : 52
-    const cols = Math.max(10, Math.min(32, Math.ceil(window.innerWidth / tileSize)))
-    const rows = Math.max(8, Math.min(22, Math.ceil(window.innerHeight / tileSize)))
+    const tileSize = window.innerWidth < 768 ? 32 : 40
+    const cols = Math.max(12, Math.min(36, Math.ceil(window.innerWidth / tileSize)))
+    const rows = Math.max(10, Math.min(26, Math.ceil(window.innerHeight / tileSize)))
     transitionIdRef.current += 1
 
     setGridTransition({

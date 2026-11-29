@@ -45,7 +45,8 @@ export default function AboutPage() {
     ]
 
     return (
-        <div
+        <main
+            id="main-content"
             style={{
                 position: 'relative',
                 zIndex: 1,
@@ -300,6 +301,6 @@ export default function AboutPage() {
                     </div>
                 </div>
             </div>
-        </div>
+        </main>
     )
 }

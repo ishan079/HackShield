@@ -113,7 +113,8 @@ export default function ResourcesPage() {
     })
 
     return (
-        <div
+        <main
+            id="main-content"
             style={{
                 position: 'relative',
                 zIndex: 1,
@@ -514,7 +515,7 @@ export default function ResourcesPage() {
           transform: translate(2px, -2px);
         }
       `}</style>
-        </div>
+        </main>
     )
 }
 

@@ -234,29 +234,51 @@ button {
   opacity: 0.85;
 }
 
-/* Global smooth transition when switching themes */
+/* Global smooth transition when switching themes (scoped to containers & controls to avoid text-node recalc spikes) */
 html,
 body,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-p,
-span,
+.theme-card,
+.hs-glass-card,
 a,
-label,
-li,
-code,
-pre,
 input,
 textarea,
 select,
 button {
-  transition: color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Keyboard accessibility: visible focus ring across interactive controls */
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.hs-skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 10000;
+  padding: 10px 16px;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transition: top 0.15s ease;
+}
+
+.hs-skip-link:focus-visible {
+  top: 16px;
 }
 
 ::selection {
@@ -1077,6 +1099,7 @@ select.mini-ctf-registration-input {
 
 .hs-sponsor-logo-container {
   width: 100%;
+  min-height: 148px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1356,7 +1379,16 @@ p,
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
   .hs-theme-grid-overlay {
     display: none !important;
+  }
+
+  .hs-skeleton::after,
+  .hs-pulse-success {
+    animation: none !important;
   }
 }
