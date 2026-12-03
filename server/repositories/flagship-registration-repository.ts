@@ -12,11 +12,17 @@ interface RegistrationRow {
 interface FlagshipDatabase {
   flagshipRegistration: {
     create(args: unknown): Promise<RegistrationRow>
+    delete?(args: { where: { id: string } }): Promise<unknown>
   }
 }
 
 export class FlagshipRegistrationRepository {
   constructor(private readonly database: FlagshipDatabase) {}
+
+  async removeById(id: string): Promise<void> {
+    if (!this.database.flagshipRegistration.delete) return
+    await this.database.flagshipRegistration.delete({ where: { id } })
+  }
 
   async register(input: FlagshipRegistrationRequest): Promise<FlagshipRegistrationDto> {
     try {

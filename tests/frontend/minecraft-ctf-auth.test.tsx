@@ -77,6 +77,8 @@ describe('Defend The Village registration page', () => {
     await user.click(screen.getByLabelText(/I have read the rulebook/i))
     expect(screen.getByRole('button', { name: 'Submit Registration' })).toBeEnabled()
     await user.click(screen.getByRole('button', { name: 'Submit Registration' }))
-    expect(screen.getByRole('status')).toHaveTextContent('Registration complete for test.participant.')
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Registration complete for test.participant. Check your institute email (participant@iitp.ac.in) for your username and generated password.'
+    )
   })
 })
