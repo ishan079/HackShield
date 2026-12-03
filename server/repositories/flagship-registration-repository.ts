@@ -49,7 +49,7 @@ export class FlagshipRegistrationRepository {
     } catch (error) {
       if ((error as { code?: string }).code === 'P2002') {
         throw new DuplicateFlagshipRegistrationError(
-          'An account is already registered with one of these details.'
+          'An account is already registered with your email or mobile number.'
         )
       }
       throw error
