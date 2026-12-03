@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const state = vi.hoisted(() => ({ create: vi.fn(), del: vi.fn() }))
+const state = vi.hoisted(() => ({ findFirst: vi.fn(), create: vi.fn(), del: vi.fn() }))
 vi.mock('@/lib/prisma', () => ({
   getPrisma: () => ({
     flagshipRegistration: {
+      findFirst: state.findFirst,
       create: state.create,
       delete: state.del,
     },
@@ -35,6 +36,7 @@ describe('flagship registration route', () => {
       })
     )
     vi.stubGlobal('fetch', fetchMock)
+    state.findFirst.mockReset().mockResolvedValue(null)
     state.create.mockReset().mockResolvedValue({ id: 'reg-1', ctfdUsername: 'test.student', status: 'REGISTERED', registeredAt: new Date('2026-11-28T00:00:00Z') })
     state.del.mockReset().mockResolvedValue({ id: 'reg-1' })
   })
@@ -110,5 +112,23 @@ describe('flagship registration route', () => {
     })
     expect(state.create).not.toHaveBeenCalled()
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('skips email redundancy check when FLAGSHIP_CHECK_DUPLICATE_EMAIL is false', async () => {
+    vi.stubEnv('FLAGSHIP_CHECK_DUPLICATE_EMAIL', 'false')
+    vi.stubEnv('FLAGSHIP_CHECK_DUPLICATE_USERNAME', 'true')
+    vi.stubEnv('FLAGSHIP_CHECK_DUPLICATE_MOBILE', 'true')
+
+    const response = await POST(request(valid))
+    expect(response.status).toBe(201)
+    expect(state.findFirst).toHaveBeenCalledWith({
+      where: {
+        OR: [
+          { ctfdUsernameNormalized: 'test.student' },
+          { mobileNumber: '9876543210' },
+        ],
+      },
+      select: { id: true },
+    })
   })
 })

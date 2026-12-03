@@ -1,3 +1,7 @@
+import {
+  getFlagshipRedundancyChecks,
+  type FlagshipRedundancyChecks,
+} from '@/server/flagship'
 import type { FlagshipRegistrationDto, FlagshipRegistrationRequest } from '@/types/api'
 
 export class DuplicateFlagshipRegistrationError extends Error {}
@@ -11,6 +15,7 @@ interface RegistrationRow {
 
 interface FlagshipDatabase {
   flagshipRegistration: {
+    findFirst?(args: unknown): Promise<Record<string, unknown> | null>
     create(args: unknown): Promise<RegistrationRow>
     delete?(args: { where: { id: string } }): Promise<unknown>
   }
@@ -24,7 +29,31 @@ export class FlagshipRegistrationRepository {
     await this.database.flagshipRegistration.delete({ where: { id } })
   }
 
-  async register(input: FlagshipRegistrationRequest): Promise<FlagshipRegistrationDto> {
+  async register(
+    input: FlagshipRegistrationRequest,
+    checks: FlagshipRedundancyChecks = getFlagshipRedundancyChecks()
+  ): Promise<FlagshipRegistrationDto> {
+    const emailNormalized = input.email.trim().toLowerCase()
+    const ctfdUsernameNormalized = input.ctfdUsername.trim().toLowerCase()
+    const mobileNumber = input.mobileNumber.trim()
+
+    const duplicateFilters: Record<string, string>[] = []
+    if (checks.email) duplicateFilters.push({ emailNormalized })
+    if (checks.username) duplicateFilters.push({ ctfdUsernameNormalized })
+    if (checks.mobileNumber) duplicateFilters.push({ mobileNumber })
+
+    if (duplicateFilters.length > 0 && this.database.flagshipRegistration.findFirst) {
+      const existing = await this.database.flagshipRegistration.findFirst({
+        where: { OR: duplicateFilters },
+        select: { id: true },
+      })
+      if (existing) {
+        throw new DuplicateFlagshipRegistrationError(
+          'An account is already registered with one of these details.'
+        )
+      }
+    }
+
     try {
       const row = await this.database.flagshipRegistration.create({
         data: {
@@ -32,11 +61,11 @@ export class FlagshipRegistrationRepository {
           rollNumber: input.rollNumber.trim(),
           subject: input.subject,
           semester: input.semester,
-          mobileNumber: input.mobileNumber.trim(),
+          mobileNumber,
           email: input.email.trim(),
-          emailNormalized: input.email.trim().toLowerCase(),
+          emailNormalized,
           ctfdUsername: input.ctfdUsername.trim(),
-          ctfdUsernameNormalized: input.ctfdUsername.trim().toLowerCase(),
+          ctfdUsernameNormalized,
           status: 'REGISTERED',
         },
       })

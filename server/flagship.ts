@@ -19,3 +19,32 @@ export const flagshipRegistrationSchema = z.object({
   }),
 }).strict()
 
+export interface FlagshipRedundancyChecks {
+  email: boolean
+  username: boolean
+  mobileNumber: boolean
+}
+
+function parseToggle(value: string | undefined, defaultValue: boolean): boolean {
+  if (value === undefined) return defaultValue
+  const normalized = value.trim().toLowerCase()
+  if (!normalized) return defaultValue
+  if (normalized === 'true' || normalized === '1' || normalized === 'yes' || normalized === 'on') {
+    return true
+  }
+  if (normalized === 'false' || normalized === '0' || normalized === 'no' || normalized === 'off') {
+    return false
+  }
+  return defaultValue
+}
+
+export function getFlagshipRedundancyChecks(
+  environment: NodeJS.ProcessEnv = process.env
+): FlagshipRedundancyChecks {
+  return {
+    email: parseToggle(environment.FLAGSHIP_CHECK_DUPLICATE_EMAIL, true),
+    username: parseToggle(environment.FLAGSHIP_CHECK_DUPLICATE_USERNAME, true),
+    mobileNumber: parseToggle(environment.FLAGSHIP_CHECK_DUPLICATE_MOBILE, true),
+  }
+}
+

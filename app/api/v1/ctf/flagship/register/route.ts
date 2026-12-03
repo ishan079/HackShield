@@ -9,7 +9,10 @@ import {
   ResendConfigurationError,
   ResendDeliveryError,
 } from '@/server/email/resend'
-import { flagshipRegistrationSchema } from '@/server/flagship'
+import {
+  flagshipRegistrationSchema,
+  getFlagshipRedundancyChecks,
+} from '@/server/flagship'
 import {
   DuplicateFlagshipRegistrationError,
   FlagshipRegistrationRepository,
@@ -41,7 +44,7 @@ export async function POST(request: Request): Promise<Response> {
   const repository = new FlagshipRegistrationRepository(getPrisma())
   let registration
   try {
-    registration = await repository.register(parsed.data)
+    registration = await repository.register(parsed.data, getFlagshipRedundancyChecks())
   } catch (error) {
     if (error instanceof DuplicateFlagshipRegistrationError) {
       return Response.json(failure('ALREADY_REGISTERED', error.message), { status: 409 })

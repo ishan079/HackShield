@@ -56,15 +56,17 @@ model FlagshipRegistration {
   rollNumber             String   @map("roll_number")
   subject                String
   semester               Int
-  mobileNumber           String   @unique @map("mobile_number")
+  mobileNumber           String   @map("mobile_number")
   email                  String
-  emailNormalized        String   @unique @map("email_normalized")
+  emailNormalized        String   @map("email_normalized")
   ctfdUsername           String   @map("ctfd_username")
-  ctfdUsernameNormalized String   @unique @map("ctfd_username_normalized")
+  ctfdUsernameNormalized String   @map("ctfd_username_normalized")
   status                 String   @default("REGISTERED")
   registeredAt           DateTime @default(now()) @map("registered_at")
   updatedAt              DateTime @updatedAt @map("updated_at")
 
+  @@index([emailNormalized])
+  @@index([mobileNumber])
   @@index([ctfdUsernameNormalized])
   @@map("flagship_registrations")
 }
