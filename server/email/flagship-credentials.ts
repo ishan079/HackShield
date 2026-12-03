@@ -7,6 +7,7 @@ const DIGIT_CHARS = '0123456789'
 const SPECIAL_CHARS = '!@#$%*?_-+='
 const ALL_PASSWORD_CHARS = `${UPPERCASE_CHARS}${LOWERCASE_CHARS}${DIGIT_CHARS}${SPECIAL_CHARS}`
 const PASSWORD_LENGTH = 8
+const CTFD_LOGIN_URL = 'https://hackshieldctf.tech/login'
 
 function pickRandomChar(charset: string): string {
   return charset[randomInt(0, charset.length)]
@@ -70,7 +71,10 @@ export function buildFlagshipCredentialsEmail(
     `Username: ${input.ctfdUsername}`,
     `Password: ${input.password}`,
     '',
-    'Please keep this email for your records and the password is temporary. You will be prompted to change your password when visitng our CTFd page (<a href="${CTFD_URL}">${CTFD_URL}</a>). Team formation updates will be shared closer to the event.',
+    'Please keep this email for your records. Your password is temporary: CTFd will ask you to change it after you log in.',
+    `Log in at: ${CTFD_LOGIN_URL}`,
+    '',
+    'Team formation updates will be shared closer to the event.',
     '',
     '— HackShield, IIT Patna',
   ].join('\n')
@@ -117,7 +121,10 @@ export function buildFlagshipCredentialsEmail(
                   </tr>
                 </table>
                 <p style="margin:0 0 12px;font-size:13px;line-height:1.6;color:#94a3b8;">
-                  Please save this email for your records. Team formation details will be shared closer to the event.
+                  Please save this email for your records. This is a temporary password: CTFd will ask you to change it after you log in.
+                </p>
+                <p style="margin:0 0 18px;">
+                  <a href="${CTFD_LOGIN_URL}" style="display:inline-block;background:#0ea5e9;border-radius:8px;padding:10px 14px;color:#ffffff;font-size:13px;font-weight:700;text-decoration:none;">Open HackShield CTFd</a>
                 </p>
                 <p style="margin:0;font-size:13px;color:#64748b;">
                   &mdash; HackShield Team, IIT Patna

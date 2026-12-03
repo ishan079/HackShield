@@ -61,6 +61,10 @@ model FlagshipRegistration {
   emailNormalized        String   @map("email_normalized")
   ctfdUsername           String   @map("ctfd_username")
   ctfdUsernameNormalized String   @map("ctfd_username_normalized")
+  ctfdUserId             String?  @unique @map("ctfd_user_id")
+  ctfdProvisionedAt      DateTime? @map("ctfd_provisioned_at")
+  credentialsEmailSentAt DateTime? @map("credentials_email_sent_at")
+  resendEmailId          String?  @map("resend_email_id")
   status                 String   @default("REGISTERED")
   registeredAt           DateTime @default(now()) @map("registered_at")
   updatedAt              DateTime @updatedAt @map("updated_at")
@@ -69,6 +73,54 @@ model FlagshipRegistration {
   @@index([mobileNumber])
   @@index([ctfdUsernameNormalized])
   @@map("flagship_registrations")
+}
+
+model CTFdUser {
+  id             String           @id @map("ctfd_user_id")
+  username       String?          @map("username")
+  lastSyncedAt   DateTime         @map("last_synced_at")
+  memberships    CTFdTeamMember[]
+  captainedTeams CTFdTeam[]       @relation("CTFdTeamCaptain")
+
+  @@map("ctfd_users")
+}
+
+model CTFdTeam {
+  id              Int                   @id @map("ctfd_team_id")
+  name            String
+  captainUserId   String?               @map("captain_user_id")
+  captain         CTFdUser?             @relation("CTFdTeamCaptain", fields: [captainUserId], references: [id], onDelete: SetNull)
+  lastSyncedAt    DateTime              @map("last_synced_at")
+  members         CTFdTeamMember[]
+  scoreboardRows  CTFdScoreboardEntry[]
+
+  @@index([captainUserId])
+  @@map("ctfd_teams")
+}
+
+model CTFdTeamMember {
+  teamId       Int      @map("ctfd_team_id")
+  userId       String   @map("ctfd_user_id")
+  isCaptain    Boolean  @default(false) @map("is_captain")
+  lastSyncedAt DateTime @map("last_synced_at")
+  team         CTFdTeam @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user         CTFdUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, userId])
+  @@index([userId])
+  @@map("ctfd_team_members")
+}
+
+model CTFdScoreboardEntry {
+  fetchedAt DateTime @map("fetched_at")
+  teamId    Int      @map("ctfd_team_id")
+  rank      Int
+  score     Float
+  team      CTFdTeam @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@id([fetchedAt, teamId])
+  @@index([rank])
+  @@map("ctfd_scoreboard_entries")
 }
 
 model PwnCollegeHacker {

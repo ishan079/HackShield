@@ -48,3 +48,9 @@ export function getFlagshipRedundancyChecks(
   }
 }
 
+export const flagshipProvisioningSchema = z.object({
+  ctfdUsername: z.string().trim().min(3).max(64).regex(/^[a-zA-Z0-9_.-]+$/, {
+    message: 'Use 3–64 letters, numbers, periods, hyphens, or underscores.',
+  }),
+}).strict()
+

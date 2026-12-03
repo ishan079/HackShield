@@ -8,17 +8,34 @@ export class DuplicateFlagshipRegistrationError extends Error {}
 
 interface RegistrationRow {
   id: string
+  fullName: string
+  email: string
   ctfdUsername: string
   status: string
   registeredAt: Date
+  ctfdUserId: string | null
+  ctfdProvisionedAt: Date | null
+  credentialsEmailSentAt: Date | null
+  resendEmailId: string | null
 }
 
 interface FlagshipDatabase {
   flagshipRegistration: {
-    findFirst?(args: unknown): Promise<Record<string, unknown> | null>
+    findFirst?(args: unknown): Promise<RegistrationRow | Record<string, unknown> | null>
     create(args: unknown): Promise<RegistrationRow>
+    update?(args: unknown): Promise<RegistrationRow>
     delete?(args: { where: { id: string } }): Promise<unknown>
   }
+}
+
+export interface FlagshipProvisioningRegistration {
+  id: string
+  fullName: string
+  email: string
+  ctfdUsername: string
+  ctfdUserId: string | null
+  ctfdProvisionedAt: Date | null
+  credentialsEmailSentAt: Date | null
 }
 
 export class FlagshipRegistrationRepository {
@@ -27,6 +44,48 @@ export class FlagshipRegistrationRepository {
   async removeById(id: string): Promise<void> {
     if (!this.database.flagshipRegistration.delete) return
     await this.database.flagshipRegistration.delete({ where: { id } })
+  }
+
+  async findForProvisioning(ctfdUsername: string): Promise<FlagshipProvisioningRegistration | null> {
+    if (!this.database.flagshipRegistration.findFirst) {
+      throw new Error('Flagship registration lookup is unavailable.')
+    }
+
+    const row = await this.database.flagshipRegistration.findFirst({
+      where: { ctfdUsernameNormalized: ctfdUsername.trim().toLowerCase() },
+      orderBy: { registeredAt: 'asc' },
+    }) as RegistrationRow | null
+    if (!row) return null
+
+    return {
+      id: row.id,
+      fullName: row.fullName,
+      email: row.email,
+      ctfdUsername: row.ctfdUsername,
+      ctfdUserId: row.ctfdUserId,
+      ctfdProvisionedAt: row.ctfdProvisionedAt,
+      credentialsEmailSentAt: row.credentialsEmailSentAt,
+    }
+  }
+
+  async markCtfdProvisioned(id: string, ctfdUserId: string, now = new Date()): Promise<void> {
+    if (!this.database.flagshipRegistration.update) {
+      throw new Error('Flagship registration update is unavailable.')
+    }
+    await this.database.flagshipRegistration.update({
+      where: { id },
+      data: { ctfdUserId, ctfdProvisionedAt: now },
+    })
+  }
+
+  async markCredentialsEmailSent(id: string, resendEmailId: string, now = new Date()): Promise<void> {
+    if (!this.database.flagshipRegistration.update) {
+      throw new Error('Flagship registration update is unavailable.')
+    }
+    await this.database.flagshipRegistration.update({
+      where: { id },
+      data: { credentialsEmailSentAt: now, resendEmailId },
+    })
   }
 
   async register(
