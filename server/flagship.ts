@@ -48,6 +48,16 @@ export function getFlagshipRedundancyChecks(
   }
 }
 
+/**
+ * Toggle switch for sending credentials emails automatically on registration.
+ * Defaults to true; set FLAGSHIP_AUTO_EMAIL_ON_REGISTER=false to disable.
+ */
+export function isFlagshipAutoEmailEnabled(
+  environment: NodeJS.ProcessEnv = process.env
+): boolean {
+  return parseToggle(environment.FLAGSHIP_AUTO_EMAIL_ON_REGISTER, true)
+}
+
 export const flagshipProvisioningSchema = z.union([z.object({
   ctfdUsername: z.string().trim().min(3).max(64).regex(/^[a-zA-Z0-9_.-]+$/, {
     message: 'Use 3–64 letters, numbers, periods, hyphens, or underscores.',
