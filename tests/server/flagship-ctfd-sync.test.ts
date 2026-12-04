@@ -78,6 +78,9 @@ describe('flagship CTFd sync', () => {
     for (const [, options] of fetchMock.mock.calls) {
       expect(new Headers(options?.headers).has('Authorization')).toBe(false)
     }
+    expect(transaction).toHaveBeenCalledWith(expect.any(Function), {
+      isolationLevel: 'Serializable', maxWait: 10_000,
+    })
     expect(tx.cTFdTeam.deleteMany).toHaveBeenCalledOnce()
     expect(tx.cTFdUser.deleteMany).toHaveBeenCalledOnce()
     expect(tx.cTFdTeam.createMany).not.toHaveBeenCalled()
@@ -132,6 +135,22 @@ describe('flagship CTFd sync', () => {
     expect(log).toHaveBeenCalledExactlyOnceWith('Flagship CTFd synchronization failed.', {
       stage: 'database_or_unexpected',
       prismaCode: 'P2022',
+    })
+  })
+
+  it('identifies a transaction-start timeout in the server log', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    mockCTFd({ '/api/v1/teams': [], '/api/v1/scoreboard': [] })
+    transaction.mockRejectedValueOnce(Object.assign(
+      new Error('Transaction API error: Unable to start a transaction in the given time.'),
+      { code: 'P2028' }
+    ))
+
+    expect((await POST(request('Bearer test-cron-secret'))).status).toBe(502)
+    expect(log).toHaveBeenCalledExactlyOnceWith('Flagship CTFd synchronization failed.', {
+      stage: 'database_or_unexpected',
+      prismaCode: 'P2028',
+      transactionFailure: 'start_timeout',
     })
   })
 

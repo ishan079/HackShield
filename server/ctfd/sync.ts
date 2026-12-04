@@ -132,5 +132,5 @@ export async function syncCTFdTeamsAndScoreboard(prisma: PrismaClient, now = new
       recognisedMembers: memberships.length,
       scoreboardEntries: scores.length,
     }
-  }, { isolationLevel: 'Serializable' })
+  }, { isolationLevel: 'Serializable', maxWait: 10_000 })
 }

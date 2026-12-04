@@ -37,8 +37,14 @@ export async function POST(request: Request): Promise<Response> {
     } else {
       const { code, errorCode } = (error ?? {}) as { code?: unknown; errorCode?: unknown }
       const prismaCode = code ?? errorCode
+      let transactionFailure
+      if (prismaCode === 'P2028' && error instanceof Error) {
+        if (error.message.includes('Unable to start a transaction')) transactionFailure = 'start_timeout'
+        if (error.message.includes('expired transaction')) transactionFailure = 'expired'
+      }
       console.error('Flagship CTFd synchronization failed.', {
         stage: 'database_or_unexpected',
+        ...(transactionFailure && { transactionFailure }),
         prismaCode: typeof prismaCode === 'string' && /^P\d{4}$/.test(prismaCode) ? prismaCode : undefined,
       })
     }
