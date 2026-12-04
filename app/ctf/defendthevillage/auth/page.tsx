@@ -1,5 +1,6 @@
 'use client'
 
+import FlagshipCredentialHelp from '@/components/FlagshipCredentialHelp'
 import { useEffect, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { MotionConfig, motion } from 'framer-motion'
@@ -95,6 +96,7 @@ export default function MinecraftCTFAuthPage() {
           <div className="mc-kicker" style={{ marginBottom: 6 }}>HackShield · Flagship Portal</div>
           <h1 id="mc-auth-heading" className="mc-minecraft-subhead mc-auth-title">Defend The Village</h1>
           <p className="mc-auth-intro">Register as a participant for Defend The Village. Team formation will happen closer to the event.</p>
+          <FlagshipCredentialHelp />
           <form onSubmit={submit} noValidate>
             <div className="mc-auth-field"><label className="mc-auth-label" htmlFor="mc-reg-name">Full Name</label><div className="mc-auth-input-wrap"><span className="mc-auth-input-icon"><User size={16} /></span><input id="mc-reg-name" type="text" autoComplete="name" minLength={2} maxLength={120} required placeholder="Your full name" {...inputProps('fullName')} /></div>{error('fullName')}</div>
             <div className="mc-auth-field"><label className="mc-auth-label" htmlFor="mc-reg-roll">Roll No.</label><div className="mc-auth-input-wrap"><span className="mc-auth-input-icon"><Hash size={16} /></span><input id="mc-reg-roll" type="text" autoComplete="off" minLength={3} maxLength={40} pattern="[a-zA-Z0-9/_-]+" required placeholder="Institute roll number" {...inputProps('rollNumber')} /></div>{error('rollNumber')}</div>

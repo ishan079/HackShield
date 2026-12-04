@@ -1,5 +1,6 @@
 'use client'
 
+import FlagshipCredentialHelp from '@/components/FlagshipCredentialHelp'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { MotionConfig, motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
@@ -1232,6 +1233,7 @@ export default function MinecraftCTFPage() {
                 Join HackShield on WhatsApp for event updates, workshops, and
                 team formation ahead of Defend The Village 2026.
               </p>
+              <FlagshipCredentialHelp />
             </div>
 
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>

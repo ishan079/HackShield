@@ -66,7 +66,7 @@ describe('manual flagship CTFd provisioning route', () => {
     expect(response.status).toBe(201)
     await expect(response.json()).resolves.toMatchObject({
       success: true,
-      data: { registrationId: 'registration-1', ctfdUsername: 'registration.test', ctfdUserId: '47', credentialsEmailSent: true },
+      data: { registrationId: 'registration-1', ctfdUsername: 'registration.test', ctfdUserId: '47', credentialsEmailSent: true, emailStatus: 'accepted', resendEmailId: 'email_12' },
     })
     expect(fetchMock).toHaveBeenCalledTimes(2)
 
@@ -120,10 +120,10 @@ describe('manual flagship CTFd provisioning route', () => {
   })
 
   it('will not automatically repeat a credentials send', async () => {
-    state.findUnique.mockResolvedValueOnce({ ...registration, credentialsEmailSentAt: new Date() })
+    state.findUnique.mockResolvedValueOnce({ ...registration, credentialsEmailSentAt: new Date(), resendEmailId: 'prior-message' })
     const response = await POST(request({ ctfdUsername: 'registration.test' }))
     expect(response.status).toBe(409)
-    await expect(response.json()).resolves.toMatchObject({ success: false, error: { code: 'ALREADY_PROVISIONED' } })
+    await expect(response.json()).resolves.toMatchObject({ success: false, error: { code: 'ALREADY_PROVISIONED', message: expect.stringContaining('prior-message') } })
     expect(fetchMock).not.toHaveBeenCalled()
   })
 

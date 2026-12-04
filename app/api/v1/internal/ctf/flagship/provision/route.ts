@@ -49,7 +49,13 @@ async function provisionParticipant(
         return { error: { code: 'NOT_FOUND', message: 'No active flagship registration exists for that participant.', status: 404 } }
       }
       if (registration.credentialsEmailSentAt) {
-        return { error: { code: 'ALREADY_PROVISIONED', message: 'Credentials have already been sent for this participant.', status: 409 } }
+        const messageId = registration.resendEmailId
+        const trace = messageId && messageId !== 'sent' ? ` Resend message ID: ${messageId}.` : ''
+        return { error: {
+          code: 'ALREADY_PROVISIONED',
+          message: `A previous email submission is recorded.${trace} If credentials are missing, recover the existing CTFd account.`,
+          status: 409,
+        } }
       }
       if (registration.ctfdProvisionedAt || registration.ctfdUserId) return { error: manualReview }
 
@@ -86,6 +92,7 @@ async function provisionParticipant(
   }
 
   const { registration, ctfdUserId } = provisioned
+  let resendEmailId: string
   try {
     step = 'resend_send'
     const resendStarted = performance.now()
@@ -94,6 +101,7 @@ async function provisionParticipant(
       { to: registration.email, fullName: registration.fullName, ctfdUsername: registration.ctfdUsername, password },
       config.resend
     )
+    resendEmailId = delivery.id
     log('resend_accepted', { registrationId, ctfdUserId, resendEmailId: delivery.id, elapsedMs: Math.round(performance.now() - resendStarted) })
     step = 'persist_email_acceptance'
     await new FlagshipRegistrationRepository(prisma).markCredentialsEmailSent(registration.id, delivery.id)
@@ -114,7 +122,7 @@ async function provisionParticipant(
   }
 
   log('participant_completed', { registrationId, ctfdUserId, elapsedMs: Math.round(performance.now() - started) })
-  return { data: { registrationId, ctfdUsername: registration.ctfdUsername, ctfdUserId, credentialsEmailSent: true } }
+  return { data: { registrationId, ctfdUsername: registration.ctfdUsername, ctfdUserId, credentialsEmailSent: true, emailStatus: 'accepted', resendEmailId } }
 }
 
 export async function POST(request: Request): Promise<Response> {
