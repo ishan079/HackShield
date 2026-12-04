@@ -121,6 +121,20 @@ describe('flagship CTFd sync', () => {
     })
   })
 
+  it('logs the database error code without exposing the underlying connection error', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    mockCTFd({ '/api/v1/teams': [], '/api/v1/scoreboard': [] })
+    transaction.mockRejectedValueOnce(Object.assign(new Error('Sensitive database details'), { code: 'P2022' }))
+
+    const response = await POST(request('Bearer test-cron-secret'))
+    expect(response.status).toBe(502)
+    expect(await response.text()).not.toContain('Sensitive database details')
+    expect(log).toHaveBeenCalledExactlyOnceWith('Flagship CTFd synchronization failed.', {
+      stage: 'database_or_unexpected',
+      prismaCode: 'P2022',
+    })
+  })
+
   it.each([
     {},
     { '/api/v1/teams/11': { id: 11, name: 'Incomplete', captain_id: 5, members: [5, 'bad'] } },

@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto'
 import { getPrisma } from '@/lib/prisma'
 import { failure, success } from '@/server/app'
+import { CTFdRequestError } from '@/server/ctfd/client'
 import { syncCTFdTeamsAndScoreboard } from '@/server/ctfd/sync'
 import { allowProvisioningAttempt } from '@/server/security/provisioning-rate-limit'
 
@@ -27,8 +28,20 @@ export async function POST(request: Request): Promise<Response> {
 
   try {
     return Response.json(success(await syncCTFdTeamsAndScoreboard(getPrisma())))
-  } catch {
-    console.error('Flagship CTFd synchronization failed.')
+  } catch (error) {
+    if (error instanceof CTFdRequestError) {
+      console.error('Flagship CTFd synchronization failed.', {
+        stage: 'ctfd',
+        upstreamStatus: error.statusCode,
+      })
+    } else {
+      const { code, errorCode } = (error ?? {}) as { code?: unknown; errorCode?: unknown }
+      const prismaCode = code ?? errorCode
+      console.error('Flagship CTFd synchronization failed.', {
+        stage: 'database_or_unexpected',
+        prismaCode: typeof prismaCode === 'string' && /^P\d{4}$/.test(prismaCode) ? prismaCode : undefined,
+      })
+    }
     return Response.json(failure('CTFD_SYNC_FAILED', 'Could not synchronize CTFd team and scoreboard data.'), { status: 502 })
   }
 }
