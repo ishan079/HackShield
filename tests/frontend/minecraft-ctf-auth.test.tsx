@@ -50,6 +50,7 @@ describe('Defend The Village registration page', () => {
     render(<MinecraftCTFAuthPage />)
     expect(screen.getByRole('heading', { level: 1, name: 'Defend The Village' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Sign In' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Already have an account\? Log in/i })).toHaveAttribute('href', '/ctf/defendthevillage/login')
     expect(screen.getByLabelText('CTFd Username')).toHaveAttribute('maxLength', '64')
     expect(screen.getByLabelText('Mobile Number')).toHaveAttribute('maxLength', '10')
     expect(screen.getByRole('button', { name: 'Submit Registration' })).toBeDisabled()

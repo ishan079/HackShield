@@ -18,6 +18,7 @@ import {
   Globe,
   HelpCircle,
   Lock,
+  LogIn,
   Radio,
   Search,
   Shield,
@@ -597,15 +598,24 @@ export default function MinecraftCTFPage() {
                     <span>Official Rulebook</span>
                   </a>
                 </div>
-                <button
-                  ref={readmeTriggerRef}
-                  type="button"
-                  className="mc-btn-secondary mc-readme-trigger"
-                  onClick={openParticipantReadme}
-                >
-                  <BookOpen size={15} aria-hidden="true" />
-                  <span>Please Read Me</span>
-                </button>
+                <div className="mc-hero-actions">
+                  <button
+                    ref={readmeTriggerRef}
+                    type="button"
+                    className="mc-btn-secondary mc-readme-trigger"
+                    onClick={openParticipantReadme}
+                  >
+                    <BookOpen size={15} aria-hidden="true" />
+                    <span>Please Read Me</span>
+                  </button>
+                  <a
+                    href="/ctf/defendthevillage/login"
+                    className="mc-btn-secondary mc-readme-trigger"
+                  >
+                    <LogIn size={15} aria-hidden="true" />
+                    <span>Login</span>
+                  </a>
+                </div>
               </motion.div>
             </div>
 

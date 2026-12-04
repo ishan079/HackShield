@@ -1,4 +1,4 @@
-const CTFD_LOGIN_URL = 'https://hackshieldctf.tech/login'
+const CTFD_LOGIN_URL = 'https://hackshield.stciitphybrid.in/ctf/defendthevillage/login'
 
 function escapeHtml(value: string): string {
   return value
