@@ -96,6 +96,9 @@ export async function sendResendEmail(
     throw new ResendDeliveryError(apiMessage, response.status)
   }
 
-  const emailId = typeof responseBody?.id === 'string' ? responseBody.id : 'sent'
+  const emailId = responseBody?.id
+  if (typeof emailId !== 'string' || !emailId.trim()) {
+    throw new ResendDeliveryError('Resend accepted the request without an email ID.', response.status)
+  }
   return { id: emailId }
 }

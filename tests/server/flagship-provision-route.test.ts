@@ -54,11 +54,13 @@ describe('manual flagship CTFd provisioning route', () => {
   })
 
   afterEach(() => {
+    vi.restoreAllMocks()
     vi.unstubAllEnvs()
     vi.unstubAllGlobals()
   })
 
   it('creates the CTFd account, sends credentials once, and stores both milestones', async () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
     const response = await POST(request({ ctfdUsername: 'registration.test' }))
 
     expect(response.status).toBe(201)
@@ -82,6 +84,32 @@ describe('manual flagship CTFd provisioning route', () => {
     expect(emailPayload.text).toContain(`Password: ${ctfdPayload.password}`)
     expect(state.update).toHaveBeenNthCalledWith(1, { where: { id: 'registration-1' }, data: { ctfdUserId: '47', ctfdProvisionedAt: expect.any(Date) } })
     expect(state.update).toHaveBeenNthCalledWith(2, { where: { id: 'registration-1' }, data: { credentialsEmailSentAt: expect.any(Date), resendEmailId: 'email_12' } })
+    expect(info).toHaveBeenCalledWith('Flagship provisioning', expect.objectContaining({
+      requestId: expect.any(String), event: 'resend_accepted', registrationId: registration.id,
+      ctfdUserId: '47', resendEmailId: 'email_12', elapsedMs: expect.any(Number),
+    }))
+    const logs = JSON.stringify(info.mock.calls)
+    expect(logs).not.toContain(registration.email)
+    expect(logs).not.toContain(ctfdPayload.password)
+    expect(logs).not.toContain('re_test_key')
+  })
+
+  it('does not record email acceptance when Resend responds without an ID', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    fetchMock.mockReset()
+      .mockResolvedValueOnce(Response.json({ success: true, data: { id: 47 } }))
+      .mockResolvedValueOnce(Response.json({}))
+
+    const response = await POST(request({ ctfdUsername: 'registration.test' }))
+
+    expect(response.status).toBe(502)
+    await expect(response.json()).resolves.toMatchObject({
+      error: { code: 'CREDENTIALS_EMAIL_FAILED' },
+    })
+    expect(state.update).toHaveBeenCalledTimes(1)
+    expect(log).toHaveBeenCalledWith('Flagship provisioning', expect.objectContaining({
+      event: 'credentials_email_failed', step: 'resend_send', upstreamStatus: 200,
+    }))
   })
 
   it('requires a separate bearer token and does not disclose whether a registration exists', async () => {

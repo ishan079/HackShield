@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'node:crypto'
+import { randomUUID, timingSafeEqual } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { PrismaClient } from '@/generated/prisma/client'
 import { getPrisma } from '@/lib/prisma'
@@ -30,15 +30,22 @@ function isAuthorized(request: Request): boolean {
   return expectedBuffer.length === suppliedBuffer.length && timingSafeEqual(expectedBuffer, suppliedBuffer)
 }
 
+type ProvisioningLog = (event: string, fields?: Record<string, string | number | null | undefined>) => void
+
 async function provisionParticipant(
   prisma: PrismaClient,
   registrationId: string,
-  config: { ctfd: CTFdConfig; resend: ResendConfig }
+  config: { ctfd: CTFdConfig; resend: ResendConfig },
+  log: ProvisioningLog
 ) {
+  const started = performance.now()
+  let step = 'transaction_start'
+  log('participant_started', { registrationId })
   const password = generateFlagshipPassword()
   let provisioned
   try {
     provisioned = await prisma.$transaction(async (tx) => {
+      step = 'registration_check'
       // Recheck the row after acquiring the lock so concurrent single and bulk requests cannot both create an account.
       const [{ acquired }] = await tx.$queryRaw<{ acquired: boolean }[]>`
         SELECT pg_try_advisory_xact_lock(hashtextextended(${`flagship-provision:${registrationId}`}, 0)) AS acquired
@@ -55,33 +62,55 @@ async function provisionParticipant(
       }
       if (registration.ctfdProvisionedAt || registration.ctfdUserId) return { error: manualReview }
 
+      step = 'ctfd_create'
+      const ctfdStarted = performance.now()
+      log('ctfd_request_started', { registrationId })
       const { id: ctfdUserId } = await createCTFdUser(
         { name: registration.ctfdUsername, email: registration.email, password },
         config.ctfd
       )
+      log('ctfd_account_created', { registrationId, ctfdUserId, elapsedMs: Math.round(performance.now() - ctfdStarted) })
+      step = 'persist_ctfd_user'
       await new FlagshipRegistrationRepository(tx).markCtfdProvisioned(registration.id, ctfdUserId)
+      step = 'transaction_commit'
       return { registration, ctfdUserId }
     }, { timeout: 20_000 })
   } catch (error) {
+    const upstreamStatus = error instanceof CTFdRequestError ? error.statusCode : undefined
+    const { code, errorCode } = (error ?? {}) as { code?: unknown; errorCode?: unknown }
+    const prismaCode = code ?? errorCode
+    log('account_provisioning_failed', {
+      registrationId, step, upstreamStatus,
+      prismaCode: typeof prismaCode === 'string' && /^P\d{4}$/.test(prismaCode) ? prismaCode : undefined,
+      elapsedMs: Math.round(performance.now() - started),
+    })
     if (error instanceof CTFdRequestError) {
-      console.error('Flagship CTFd provisioning failed.', error.statusCode)
       return { error: { code: 'CTFD_PROVISIONING_FAILED', message: 'Could not create the CTFd account.', status: 502 } }
     }
-    console.error('Could not record flagship CTFd provisioning state.')
     return { error: { code: 'INTERNAL_ERROR', message: 'Could not record CTFd provisioning state.', status: 500 } }
   }
-  if (provisioned.error) return { error: provisioned.error }
+  if (provisioned.error) {
+    log('participant_skipped', { registrationId, reason: provisioned.error.code })
+    return { error: provisioned.error }
+  }
 
   const { registration, ctfdUserId } = provisioned
   try {
+    step = 'resend_send'
+    const resendStarted = performance.now()
+    log('resend_request_started', { registrationId, ctfdUserId })
     const delivery = await sendFlagshipCredentialsEmail(
       { to: registration.email, fullName: registration.fullName, ctfdUsername: registration.ctfdUsername, password },
       config.resend
     )
+    log('resend_accepted', { registrationId, ctfdUserId, resendEmailId: delivery.id, elapsedMs: Math.round(performance.now() - resendStarted) })
+    step = 'persist_email_acceptance'
     await new FlagshipRegistrationRepository(prisma).markCredentialsEmailSent(registration.id, delivery.id)
   } catch (error) {
     const providerStatus = error instanceof ResendDeliveryError ? error.statusCode : undefined
-    console.error('Could not send or record flagship credentials email.', providerStatus)
+    log('credentials_email_failed', {
+      registrationId, ctfdUserId, step, upstreamStatus: providerStatus, elapsedMs: Math.round(performance.now() - started),
+    })
     return {
       error: {
         code: 'CREDENTIALS_EMAIL_FAILED',
@@ -93,6 +122,7 @@ async function provisionParticipant(
     }
   }
 
+  log('participant_completed', { registrationId, ctfdUserId, elapsedMs: Math.round(performance.now() - started) })
   return { data: { registrationId, ctfdUsername: registration.ctfdUsername, ctfdUserId, credentialsEmailSent: true } }
 }
 
@@ -103,8 +133,14 @@ export async function POST(request: Request): Promise<Response> {
   if (!isAuthorized(request)) {
     return Response.json(failure('UNAUTHORIZED', 'A valid provisioning token is required.'), { status: 401 })
   }
+  const requestId = randomUUID()
+  const log: ProvisioningLog = (event, fields) => {
+    const level = event.endsWith('_failed') ? 'error' : 'info'
+    console[level]('Flagship provisioning', { requestId, event, ...fields })
+  }
   const identity = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
   if (!allowProvisioningAttempt(identity)) {
+    log('request_rate_limited')
     return Response.json(failure('RATE_LIMITED', 'Too many provisioning attempts. Try again later.'), { status: 429 })
   }
 
@@ -112,15 +148,21 @@ export async function POST(request: Request): Promise<Response> {
   try {
     body = await request.json()
   } catch {
+    log('invalid_json')
     return Response.json(failure('INVALID_REQUEST', 'The request body is not valid JSON.'), { status: 400 })
   }
   const parsed = flagshipProvisioningSchema.safeParse(body)
-  if (!parsed.success) return Response.json(validationFailure(parsed.error), { status: 422 })
+  if (!parsed.success) {
+    log('validation_failed')
+    return Response.json(validationFailure(parsed.error), { status: 422 })
+  }
+  log('request_started', { mode: 'ctfdUsername' in parsed.data ? 'single' : 'all' })
 
   let config
   try {
     config = { resend: getResendConfig(), ctfd: getCTFdConfig() }
   } catch {
+    log('provider_configuration_missing')
     return Response.json(failure('SERVICE_UNAVAILABLE', 'Email or CTFd provisioning is not configured.'), { status: 503 })
   }
 
@@ -129,9 +171,10 @@ export async function POST(request: Request): Promise<Response> {
     if ('ctfdUsername' in parsed.data) {
       const registration = await new FlagshipRegistrationRepository(prisma).findForProvisioning(parsed.data.ctfdUsername)
       if (!registration) {
+        log('registration_not_found')
         return Response.json(failure('NOT_FOUND', 'No flagship registration exists for that CTFd username.'), { status: 404 })
       }
-      const result = await provisionParticipant(prisma, registration.id, config)
+      const result = await provisionParticipant(prisma, registration.id, config, log)
       if (result.error) {
         return Response.json(failure(result.error.code, result.error.message), { status: result.error.status })
       }
@@ -144,6 +187,7 @@ export async function POST(request: Request): Promise<Response> {
       select: { id: true, ctfdUserId: true, ctfdProvisionedAt: true },
       orderBy: [{ registeredAt: 'asc' }, { id: 'asc' }],
     })
+    log('batch_selected', { pending: pending.length })
     const issues: { registrationId: string; code: string }[] = []
     let sent = 0
     let processed = 0
@@ -156,11 +200,12 @@ export async function POST(request: Request): Promise<Response> {
 
       processed += 1
       if (registration.ctfdUserId || registration.ctfdProvisionedAt) {
+        log('participant_skipped', { registrationId: registration.id, reason: manualReview.code })
         issues.push({ registrationId: registration.id, code: manualReview.code })
         continue
       }
 
-      const result = await provisionParticipant(prisma, registration.id, config)
+      const result = await provisionParticipant(prisma, registration.id, config, log)
       if (result.error) {
         issues.push({ registrationId: registration.id, code: result.error.code })
         if (result.stopReason) {
@@ -172,9 +217,11 @@ export async function POST(request: Request): Promise<Response> {
       }
       if (processed < pending.length) await delay(550)
     }
-    return Response.json(success({ pending: pending.length, sent, unprocessed: pending.length - processed, stopReason, issues }))
+    const summary = { pending: pending.length, sent, unprocessed: pending.length - processed, stopReason }
+    log('batch_completed', { ...summary, issueCount: issues.length })
+    return Response.json(success({ ...summary, issues }))
   } catch {
-    console.error('Could not retrieve flagship registrations for provisioning.')
+    log('registration_lookup_failed')
     return Response.json(failure('INTERNAL_ERROR', 'Could not retrieve flagship registrations for provisioning.'), { status: 500 })
   }
 }

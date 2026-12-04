@@ -78,7 +78,7 @@ describe('Defend The Village registration page', () => {
     expect(screen.getByRole('button', { name: 'Submit Registration' })).toBeEnabled()
     await user.click(screen.getByRole('button', { name: 'Submit Registration' }))
     expect(screen.getByRole('status')).toHaveTextContent(
-      'Registration complete for test.participant. Check your institute email (participant@iitp.ac.in) for your username and generated password.'
+      'Registration complete for test.participant. The organizers will send your CTFd credentials to participant@iitp.ac.in once your account is provisioned.'
     )
   })
 })

@@ -82,7 +82,7 @@ export default function MinecraftCTFAuthPage() {
     setStatus(result.success
       ? {
           kind: 'success',
-          text: `Registration complete for ${result.data.ctfdUsername}. Check your institute email (${form.email.trim()}) for your username and generated password.`,
+          text: `Registration complete for ${result.data.ctfdUsername}. The organizers will send your CTFd credentials to ${form.email.trim()} once your account is provisioned.`,
         }
       : { kind: 'error', text: result.error.message })
   }

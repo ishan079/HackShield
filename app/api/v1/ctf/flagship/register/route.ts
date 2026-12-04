@@ -21,12 +21,13 @@ export async function POST(request: Request): Promise<Response> {
   const repository = new FlagshipRegistrationRepository(getPrisma())
   try {
     const registration = await repository.register(parsed.data, getFlagshipRedundancyChecks())
+    console.info('Flagship registration saved', { registrationId: registration.registrationId })
     return Response.json(success(registration), { status: 201 })
   } catch (error) {
     if (error instanceof DuplicateFlagshipRegistrationError) {
       return Response.json(failure('ALREADY_REGISTERED', error.message), { status: 409 })
     }
-    console.error(error)
+    console.error('Flagship registration could not be saved.')
     return Response.json(failure('INTERNAL_ERROR', 'An unexpected server error occurred.'), { status: 500 })
   }
 }
