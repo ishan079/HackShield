@@ -18,6 +18,7 @@ export class ResendDeliveryError extends Error {
 export interface ResendConfig {
   apiKey: string
   fromEmail: string
+  idempotencyKey?: string
   replyTo?: string
 }
 
@@ -64,6 +65,7 @@ export async function sendResendEmail(
       headers: {
         Authorization: `Bearer ${config.apiKey}`,
         'Content-Type': 'application/json',
+        ...(config.idempotencyKey ? { 'Idempotency-Key': config.idempotencyKey } : {}),
       },
       body: JSON.stringify({
         from: config.fromEmail,

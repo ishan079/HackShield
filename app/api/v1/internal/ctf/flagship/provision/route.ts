@@ -1,4 +1,4 @@
-import { randomUUID, timingSafeEqual } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import type { PrismaClient } from '@/generated/prisma/client'
 import { getPrisma } from '@/lib/prisma'
@@ -8,6 +8,7 @@ import { generateFlagshipPassword, sendFlagshipCredentialsEmail } from '@/server
 import { getResendConfig, ResendDeliveryError, type ResendConfig } from '@/server/email/resend'
 import { flagshipProvisioningSchema } from '@/server/flagship'
 import { FlagshipRegistrationRepository } from '@/server/repositories/flagship-registration-repository'
+import { isProvisioningAuthorized } from '@/server/security/flagship-provisioning-auth'
 import { allowProvisioningAttempt } from '@/server/security/provisioning-rate-limit'
 
 export const runtime = 'nodejs'
@@ -18,16 +19,6 @@ const manualReview = {
   code: 'PROVISIONING_REQUIRES_REVIEW',
   message: 'A CTFd account was created previously, but credentials were not recorded as sent. Review this participant manually before retrying.',
   status: 409,
-}
-
-function isAuthorized(request: Request): boolean {
-  const expected = process.env.FLAGSHIP_PROVISIONING_TOKEN?.trim()
-  const supplied = request.headers.get('authorization')?.match(/^Bearer ([^\s]+)$/i)?.[1]
-  if (!expected || !supplied) return false
-
-  const expectedBuffer = Buffer.from(expected)
-  const suppliedBuffer = Buffer.from(supplied)
-  return expectedBuffer.length === suppliedBuffer.length && timingSafeEqual(expectedBuffer, suppliedBuffer)
 }
 
 type ProvisioningLog = (event: string, fields?: Record<string, string | number | null | undefined>) => void
@@ -130,7 +121,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!process.env.FLAGSHIP_PROVISIONING_TOKEN?.trim()) {
     return Response.json(failure('SERVICE_UNAVAILABLE', 'Provisioning endpoint is not configured.'), { status: 503 })
   }
-  if (!isAuthorized(request)) {
+  if (!isProvisioningAuthorized(request)) {
     return Response.json(failure('UNAUTHORIZED', 'A valid provisioning token is required.'), { status: 401 })
   }
   const requestId = randomUUID()
