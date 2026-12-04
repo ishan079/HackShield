@@ -100,6 +100,8 @@ describe('Minecraft-themed DEFEND THE VILLAGE CTF page', () => {
       'href',
       '/ctf/defendthevillage/auth'
     )
+    expect(screen.getByRole('button', { name: /Please Read Me.*Optional/i })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Official Rulebook' })).toHaveAttribute(
       'href',
       'https://drive.usercontent.google.com/download?id=1L17KmSbV9V5T3Ur8vhkgryD3lHDEHxHI&export=download&confirm=t'
@@ -133,6 +135,27 @@ describe('Minecraft-themed DEFEND THE VILLAGE CTF page', () => {
 
     expect(screen.queryByText(/mini ctf/i)).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /leaderboard/i })).not.toBeInTheDocument()
+  })
+
+  it('opens the optional participant guide overlay and allows players to close it', async () => {
+    const user = userEvent.setup()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        text: async () => '# HackShield Participant Guide',
+      })
+    )
+    render(<MinecraftCTFPage />)
+
+    await user.click(screen.getByRole('button', { name: /Please Read Me/i }))
+
+    expect(screen.getByRole('dialog')).toHaveAttribute('aria-modal', 'true')
+    expect(
+      await screen.findByRole('heading', { level: 3, name: 'HackShield Participant Guide' })
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Close participant guide' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('switches to low-performance animation tier on constrained devices', async () => {

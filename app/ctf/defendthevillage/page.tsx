@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { MotionConfig, motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
@@ -239,10 +239,140 @@ function detectPerformanceTier(): PerfTier {
 
 const EASE_SOOTHING: [number, number, number, number] = [0.22, 1, 0.36, 1]
 
+function renderInlineMarkdown(text: string): React.ReactNode[] {
+  const tokens = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^)]+\))/g)
+
+  return tokens.filter(Boolean).map((token, index) => {
+    const link = token.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/)
+    if (link) {
+      return (
+        <a key={index} href={link[2]} target="_blank" rel="noopener noreferrer">
+          {link[1]}
+        </a>
+      )
+    }
+    if (token.startsWith('**') && token.endsWith('**')) {
+      return <strong key={index}>{token.slice(2, -2)}</strong>
+    }
+    if (token.startsWith('`') && token.endsWith('`')) {
+      return <code key={index}>{token.slice(1, -1)}</code>
+    }
+    return token
+  })
+}
+
+function renderParticipantGuide(markdown: string): React.ReactNode[] {
+  const lines = markdown.split(/\r?\n/)
+  const blocks: React.ReactNode[] = []
+  let index = 0
+
+  const cells = (line: string) =>
+    line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim())
+  const isListItem = (line: string) => /^\s*(?:[-*]|\d+\.)\s+/.test(line)
+  const isBlockStart = (line: string) =>
+    /^#{1,6}\s|^```|^\s*(?:[-*]|\d+\.)\s+/.test(line)
+
+  while (index < lines.length) {
+    const line = lines[index]
+    if (!line.trim()) {
+      index += 1
+      continue
+    }
+
+    if (line.startsWith('```')) {
+      const start = index++
+      const code: string[] = []
+      while (index < lines.length && !lines[index].startsWith('```')) code.push(lines[index++])
+      index += 1
+      blocks.push(
+        <pre key={start}>
+          <code>{code.join('\n')}</code>
+        </pre>
+      )
+      continue
+    }
+
+    const heading = line.match(/^(#{1,6})\s+(.+)$/)
+    if (heading) {
+      const Heading =
+        heading[1].length === 1 ? 'h3' : heading[1].length === 2 ? 'h4' : 'h5'
+      blocks.push(
+        <Heading key={index}>{renderInlineMarkdown(heading[2])}</Heading>
+      )
+      index += 1
+      continue
+    }
+
+    if (
+      line.startsWith('|') &&
+      index + 1 < lines.length &&
+      /^\s*\|?[\s:|-]*-{3,}[\s:|-]*\|?\s*$/.test(lines[index + 1])
+    ) {
+      const start = index
+      const headers = cells(line)
+      index += 2
+      const rows: string[][] = []
+      while (index < lines.length && lines[index].startsWith('|')) rows.push(cells(lines[index++]))
+      blocks.push(
+        <div className="mc-readme-table-wrap" key={start}>
+          <table>
+            <thead>
+              <tr>{headers.map((cell, cellIndex) => <th key={cellIndex}>{renderInlineMarkdown(cell)}</th>)}</tr>
+            </thead>
+            <tbody>
+              {rows.map((row, rowIndex) => (
+                <tr key={rowIndex}>
+                  {row.map((cell, cellIndex) => <td key={cellIndex}>{renderInlineMarkdown(cell)}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )
+      continue
+    }
+
+    if (isListItem(line)) {
+      const start = index
+      const ordered = /^\s*\d+\./.test(line)
+      const items: string[] = []
+      while (index < lines.length && isListItem(lines[index])) {
+        items.push(lines[index].replace(/^\s*(?:[-*]|\d+\.)\s+/, ''))
+        index += 1
+      }
+      const List = ordered ? 'ol' : 'ul'
+      blocks.push(
+        <List key={start}>
+          {items.map((item, itemIndex) => <li key={itemIndex}>{renderInlineMarkdown(item)}</li>)}
+        </List>
+      )
+      continue
+    }
+
+    const start = index
+    const paragraph = [lines[index++].trim()]
+    while (
+      index < lines.length &&
+      lines[index].trim() &&
+      !isBlockStart(lines[index]) &&
+      !(lines[index].startsWith('|') && index + 1 < lines.length && lines[index + 1].includes('---'))
+    ) {
+      paragraph.push(lines[index++].trim())
+    }
+    blocks.push(<p key={start}>{renderInlineMarkdown(paragraph.join(' '))}</p>)
+  }
+
+  return blocks
+}
+
 export default function MinecraftCTFPage() {
   const [perfTier, setPerfTier] = useState<PerfTier>('high')
   const [canParallax, setCanParallax] = useState(false)
   const [activeTrack, setActiveTrack] = useState<TrackFilter>('all')
+  const [isReadmeOpen, setIsReadmeOpen] = useState(false)
+  const [readmeContent, setReadmeContent] = useState('')
+  const [readmeStatus, setReadmeStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
+  const readmeTriggerRef = useRef<HTMLButtonElement>(null)
 
   const { ref: heroRef, inView: heroInView } = useInView({
     threshold: 0.05,
@@ -300,6 +430,38 @@ export default function MinecraftCTFPage() {
         : CTF_DISCIPLINES.filter((item) => item.track === activeTrack),
     [activeTrack]
   )
+
+  const openParticipantReadme = async () => {
+    setIsReadmeOpen(true)
+    if (readmeStatus !== 'idle') return
+
+    setReadmeStatus('loading')
+    try {
+      const response = await fetch('/participant_readme.md')
+      if (!response.ok) throw new Error('Unable to load the participant guide.')
+      setReadmeContent(await response.text())
+      setReadmeStatus('ready')
+    } catch {
+      setReadmeStatus('error')
+    }
+  }
+
+  useEffect(() => {
+    if (!isReadmeOpen) return
+
+    const previousOverflow = document.body.style.overflow
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsReadmeOpen(false)
+    }
+    document.body.style.overflow = 'hidden'
+    document.addEventListener('keydown', closeOnEscape)
+
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', closeOnEscape)
+      readmeTriggerRef.current?.focus()
+    }
+  }, [isReadmeOpen])
 
   const handleHeroPointerMove = (event: React.PointerEvent<HTMLElement>) => {
     if (!canParallax) return
@@ -422,10 +584,22 @@ export default function MinecraftCTFPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.52, delay: 0.3, ease: EASE_SOOTHING }}
               >
-                <Link href="/ctf/defendthevillage/auth" className="mc-btn-primary">
-                  <span>Participate Now</span>
-                  <ArrowRight size={15} aria-hidden="true" />
-                </Link>
+                <div className="mc-hero-participation">
+                  <Link href="/ctf/defendthevillage/auth" className="mc-btn-primary">
+                    <span>Participate Now</span>
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                  <button
+                    ref={readmeTriggerRef}
+                    type="button"
+                    className="mc-btn-secondary mc-readme-trigger"
+                    onClick={openParticipantReadme}
+                  >
+                    <BookOpen size={15} aria-hidden="true" />
+                    <span>Please Read Me</span>
+                    <span className="mc-readme-optional">Optional</span>
+                  </button>
+                </div>
                 <a
                   href="https://drive.usercontent.google.com/download?id=1L17KmSbV9V5T3Ur8vhkgryD3lHDEHxHI&export=download&confirm=t"
                   className="mc-btn-secondary"
@@ -1079,6 +1253,77 @@ export default function MinecraftCTFPage() {
           </motion.section>
         </div>
       </main>
+      {isReadmeOpen && (
+        <div
+          className="mc-readme-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setIsReadmeOpen(false)
+          }}
+        >
+          <section
+            className="mc-readme-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mc-readme-title"
+            onKeyDown={(event) => {
+              if (event.key !== 'Tab') return
+              const focusable = Array.from(
+                event.currentTarget.querySelectorAll<HTMLElement>(
+                  'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+                )
+              ).filter((element) => !element.hasAttribute('disabled'))
+              const first = focusable[0]
+              const last = focusable[focusable.length - 1]
+
+              if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault()
+                last?.focus()
+              } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault()
+                first?.focus()
+              }
+            }}
+          >
+            <header className="mc-readme-header">
+              <div>
+                <span className="mc-kicker">Participant guide · Optional</span>
+                <h2 id="mc-readme-title">Before You Enter the Village</h2>
+              </div>
+              <button
+                type="button"
+                className="mc-readme-close"
+                aria-label="Close participant guide"
+                autoFocus
+                onClick={() => setIsReadmeOpen(false)}
+              >
+                ×
+              </button>
+            </header>
+            <div className="mc-readme-body" aria-live="polite">
+              {readmeStatus === 'loading' && <p>Loading participant guide…</p>}
+              {readmeStatus === 'error' && (
+                <p role="alert">
+                  The participant guide could not be loaded. You can continue to
+                  participate without reading it.
+                </p>
+              )}
+              {readmeStatus === 'ready' && (
+                <div className="mc-readme-content">{renderParticipantGuide(readmeContent)}</div>
+              )}
+            </div>
+            <footer className="mc-readme-footer">
+              <span>You can close this guide and participate whenever you’re ready.</span>
+              <button
+                type="button"
+                className="mc-btn-primary"
+                onClick={() => setIsReadmeOpen(false)}
+              >
+                Continue to Participate
+              </button>
+            </footer>
+          </section>
+        </div>
+      )}
     </MotionConfig>
   )
 }
