@@ -579,33 +579,32 @@ export default function MinecraftCTFPage() {
               </motion.p>
 
               <motion.div
-                className="mc-hero-actions"
+                className="mc-hero-action-stack"
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.52, delay: 0.3, ease: EASE_SOOTHING }}
               >
-                <div className="mc-hero-participation">
+                <div className="mc-hero-actions">
                   <Link href="/ctf/defendthevillage/auth" className="mc-btn-primary">
                     <span>Participate Now</span>
                     <ArrowRight size={15} aria-hidden="true" />
                   </Link>
-                  <button
-                    ref={readmeTriggerRef}
-                    type="button"
-                    className="mc-btn-secondary mc-readme-trigger"
-                    onClick={openParticipantReadme}
+                  <a
+                    href="https://drive.usercontent.google.com/download?id=1L17KmSbV9V5T3Ur8vhkgryD3lHDEHxHI&export=download&confirm=t"
+                    className="mc-btn-secondary"
                   >
-                    <BookOpen size={15} aria-hidden="true" />
-                    <span>Please Read Me</span>
-                    <span className="mc-readme-optional">Optional</span>
-                  </button>
+                    <span>Official Rulebook</span>
+                  </a>
                 </div>
-                <a
-                  href="https://drive.usercontent.google.com/download?id=1L17KmSbV9V5T3Ur8vhkgryD3lHDEHxHI&export=download&confirm=t"
-                  className="mc-btn-secondary"
+                <button
+                  ref={readmeTriggerRef}
+                  type="button"
+                  className="mc-btn-secondary mc-readme-trigger"
+                  onClick={openParticipantReadme}
                 >
-                  <span>Official Rulebook</span>
-                </a>
+                  <BookOpen size={15} aria-hidden="true" />
+                  <span>Please Read Me</span>
+                </button>
               </motion.div>
             </div>
 

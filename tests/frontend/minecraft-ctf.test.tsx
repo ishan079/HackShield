@@ -100,7 +100,7 @@ describe('Minecraft-themed DEFEND THE VILLAGE CTF page', () => {
       'href',
       '/ctf/defendthevillage/auth'
     )
-    expect(screen.getByRole('button', { name: /Please Read Me.*Optional/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Please Read Me' })).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Official Rulebook' })).toHaveAttribute(
       'href',
