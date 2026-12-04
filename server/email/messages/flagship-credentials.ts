@@ -1,41 +1,4 @@
-import { randomInt } from 'node:crypto'
-import { getResendConfig, sendResendEmail, type ResendConfig } from '@/server/email/resend'
-
-const UPPERCASE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
-const LOWERCASE_CHARS = 'abcdefghijklmnopqrstuvwxyz'
-const DIGIT_CHARS = '0123456789'
-const SPECIAL_CHARS = '!@#$%*?_-+='
-const ALL_PASSWORD_CHARS = `${UPPERCASE_CHARS}${LOWERCASE_CHARS}${DIGIT_CHARS}${SPECIAL_CHARS}`
-const PASSWORD_LENGTH = 8
 const CTFD_LOGIN_URL = 'https://hackshieldctf.tech/login'
-
-function pickRandomChar(charset: string): string {
-  return charset[randomInt(0, charset.length)]
-}
-
-/**
- * Generates a cryptographically random 8-character password guaranteed to mix
- * uppercase letters, lowercase letters, digits, and special characters.
- */
-export function generateFlagshipPassword(): string {
-  const chars = [
-    pickRandomChar(UPPERCASE_CHARS),
-    pickRandomChar(LOWERCASE_CHARS),
-    pickRandomChar(DIGIT_CHARS),
-    pickRandomChar(SPECIAL_CHARS),
-  ]
-
-  while (chars.length < PASSWORD_LENGTH) {
-    chars.push(pickRandomChar(ALL_PASSWORD_CHARS))
-  }
-
-  for (let index = chars.length - 1; index > 0; index -= 1) {
-    const swapIndex = randomInt(0, index + 1)
-      ;[chars[index], chars[swapIndex]] = [chars[swapIndex], chars[index]]
-  }
-
-  return chars.join('')
-}
 
 function escapeHtml(value: string): string {
   return value
@@ -46,16 +9,25 @@ function escapeHtml(value: string): string {
     .replaceAll("'", '&#39;')
 }
 
-export interface FlagshipCredentialsEmailInput {
-  to: string
+export interface FlagshipCredentialsMessageInput {
   fullName: string
   ctfdUsername: string
   password: string
 }
 
+export interface FlagshipCredentialsMessage {
+  subject: string
+  html: string
+  text: string
+}
+
+/**
+ * Builds the subject, plain-text, and HTML bodies for a participant's
+ * Defend The Village CTFd credentials message.
+ */
 export function buildFlagshipCredentialsEmail(
-  input: Omit<FlagshipCredentialsEmailInput, 'to'>
-): { subject: string; html: string; text: string } {
+  input: FlagshipCredentialsMessageInput
+): FlagshipCredentialsMessage {
   const safeName = escapeHtml(input.fullName)
   const safeUsername = escapeHtml(input.ctfdUsername)
   const safePassword = escapeHtml(input.password)
@@ -139,27 +111,4 @@ export function buildFlagshipCredentialsEmail(
 </html>`
 
   return { subject, html, text }
-}
-
-export async function sendFlagshipCredentialsEmail(
-  input: FlagshipCredentialsEmailInput,
-  config: ResendConfig = getResendConfig(),
-  fetchImpl: typeof fetch = fetch
-): Promise<{ id: string }> {
-  const email = buildFlagshipCredentialsEmail({
-    fullName: input.fullName,
-    ctfdUsername: input.ctfdUsername,
-    password: input.password,
-  })
-
-  return sendResendEmail(
-    {
-      to: input.to,
-      subject: email.subject,
-      html: email.html,
-      text: email.text,
-    },
-    config,
-    fetchImpl
-  )
 }

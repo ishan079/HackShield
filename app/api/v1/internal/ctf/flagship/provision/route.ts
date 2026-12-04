@@ -1,11 +1,9 @@
 import { randomUUID } from 'node:crypto'
-import { setTimeout as delay } from 'node:timers/promises'
 import type { PrismaClient } from '@/generated/prisma/client'
 import { getPrisma } from '@/lib/prisma'
 import { failure, success, validationFailure } from '@/server/app'
 import { createCTFdUser, CTFdRequestError, getCTFdConfig, type CTFdConfig } from '@/server/ctfd/client'
-import { generateFlagshipPassword, sendFlagshipCredentialsEmail } from '@/server/email/flagship-credentials'
-import { getResendConfig, ResendDeliveryError, type ResendConfig } from '@/server/email/resend'
+import { generateFlagshipPassword } from '@/server/ctfd/password'
 import { flagshipProvisioningSchema } from '@/server/flagship'
 import { FlagshipRegistrationRepository } from '@/server/repositories/flagship-registration-repository'
 import { isProvisioningAuthorized } from '@/server/security/flagship-provisioning-auth'
@@ -15,18 +13,12 @@ export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 300
 
-const manualReview = {
-  code: 'PROVISIONING_REQUIRES_REVIEW',
-  message: 'A CTFd account was created previously, but credentials were not recorded as sent. Review this participant manually before retrying.',
-  status: 409,
-}
-
 type ProvisioningLog = (event: string, fields?: Record<string, string | number | null | undefined>) => void
 
 async function provisionParticipant(
   prisma: PrismaClient,
   registrationId: string,
-  config: { ctfd: CTFdConfig; resend: ResendConfig },
+  ctfdConfig: CTFdConfig,
   log: ProvisioningLog
 ) {
   const started = performance.now()
@@ -48,23 +40,16 @@ async function provisionParticipant(
       if (!registration || registration.status !== 'REGISTERED') {
         return { error: { code: 'NOT_FOUND', message: 'No active flagship registration exists for that participant.', status: 404 } }
       }
-      if (registration.credentialsEmailSentAt) {
-        const messageId = registration.resendEmailId
-        const trace = messageId && messageId !== 'sent' ? ` Resend message ID: ${messageId}.` : ''
-        return { error: {
-          code: 'ALREADY_PROVISIONED',
-          message: `A previous email submission is recorded.${trace} If credentials are missing, recover the existing CTFd account.`,
-          status: 409,
-        } }
+      if (registration.ctfdProvisionedAt || registration.ctfdUserId) {
+        return { error: { code: 'ALREADY_PROVISIONED', message: 'A CTFd account has already been provisioned for this participant.', status: 409 } }
       }
-      if (registration.ctfdProvisionedAt || registration.ctfdUserId) return { error: manualReview }
 
       step = 'ctfd_create'
       const ctfdStarted = performance.now()
       log('ctfd_request_started', { registrationId })
       const { id: ctfdUserId } = await createCTFdUser(
         { name: registration.ctfdUsername, email: registration.email, password },
-        config.ctfd
+        ctfdConfig
       )
       log('ctfd_account_created', { registrationId, ctfdUserId, elapsedMs: Math.round(performance.now() - ctfdStarted) })
       step = 'persist_ctfd_user'
@@ -92,37 +77,8 @@ async function provisionParticipant(
   }
 
   const { registration, ctfdUserId } = provisioned
-  let resendEmailId: string
-  try {
-    step = 'resend_send'
-    const resendStarted = performance.now()
-    log('resend_request_started', { registrationId, ctfdUserId })
-    const delivery = await sendFlagshipCredentialsEmail(
-      { to: registration.email, fullName: registration.fullName, ctfdUsername: registration.ctfdUsername, password },
-      config.resend
-    )
-    resendEmailId = delivery.id
-    log('resend_accepted', { registrationId, ctfdUserId, resendEmailId: delivery.id, elapsedMs: Math.round(performance.now() - resendStarted) })
-    step = 'persist_email_acceptance'
-    await new FlagshipRegistrationRepository(prisma).markCredentialsEmailSent(registration.id, delivery.id)
-  } catch (error) {
-    const providerStatus = error instanceof ResendDeliveryError ? error.statusCode : undefined
-    log('credentials_email_failed', {
-      registrationId, ctfdUserId, step, upstreamStatus: providerStatus, elapsedMs: Math.round(performance.now() - started),
-    })
-    return {
-      error: {
-        code: 'CREDENTIALS_EMAIL_FAILED',
-        message: 'The CTFd account was created, but credentials delivery could not be confirmed. Review this participant manually before retrying.',
-        status: 502,
-      },
-      stopReason: providerStatus === 429 ? 'EMAIL_RATE_LIMIT' as const
-        : providerStatus === 422 ? null : 'EMAIL_DELIVERY_ERROR' as const,
-    }
-  }
-
   log('participant_completed', { registrationId, ctfdUserId, elapsedMs: Math.round(performance.now() - started) })
-  return { data: { registrationId, ctfdUsername: registration.ctfdUsername, ctfdUserId, credentialsEmailSent: true, emailStatus: 'accepted', resendEmailId } }
+  return { data: { registrationId, ctfdUsername: registration.ctfdUsername, ctfdUserId, password } }
 }
 
 export async function POST(request: Request): Promise<Response> {
@@ -157,12 +113,12 @@ export async function POST(request: Request): Promise<Response> {
   }
   log('request_started', { mode: 'ctfdUsername' in parsed.data ? 'single' : 'all' })
 
-  let config
+  let ctfdConfig: CTFdConfig
   try {
-    config = { resend: getResendConfig(), ctfd: getCTFdConfig() }
+    ctfdConfig = getCTFdConfig()
   } catch {
     log('provider_configuration_missing')
-    return Response.json(failure('SERVICE_UNAVAILABLE', 'Email or CTFd provisioning is not configured.'), { status: 503 })
+    return Response.json(failure('SERVICE_UNAVAILABLE', 'CTFd provisioning is not configured.'), { status: 503 })
   }
 
   try {
@@ -173,7 +129,7 @@ export async function POST(request: Request): Promise<Response> {
         log('registration_not_found')
         return Response.json(failure('NOT_FOUND', 'No flagship registration exists for that CTFd username.'), { status: 404 })
       }
-      const result = await provisionParticipant(prisma, registration.id, config, log)
+      const result = await provisionParticipant(prisma, registration.id, ctfdConfig, log)
       if (result.error) {
         return Response.json(failure(result.error.code, result.error.message), { status: result.error.status })
       }
@@ -182,15 +138,15 @@ export async function POST(request: Request): Promise<Response> {
 
     const deadline = Date.now() + (maxDuration - 35) * 1_000
     const pending = await prisma.flagshipRegistration.findMany({
-      where: { status: 'REGISTERED', credentialsEmailSentAt: null },
-      select: { id: true, ctfdUserId: true, ctfdProvisionedAt: true },
+      where: { status: 'REGISTERED', ctfdProvisionedAt: null, ctfdUserId: null },
+      select: { id: true },
       orderBy: [{ registeredAt: 'asc' }, { id: 'asc' }],
     })
     log('batch_selected', { pending: pending.length })
     const issues: { registrationId: string; code: string }[] = []
-    let sent = 0
+    let provisionedCount = 0
     let processed = 0
-    let stopReason: 'TIME_LIMIT' | 'EMAIL_RATE_LIMIT' | 'EMAIL_DELIVERY_ERROR' | null = null
+    let stopReason: 'TIME_LIMIT' | null = null
     for (const registration of pending) {
       if (Date.now() >= deadline) {
         stopReason = 'TIME_LIMIT'
@@ -198,25 +154,14 @@ export async function POST(request: Request): Promise<Response> {
       }
 
       processed += 1
-      if (registration.ctfdUserId || registration.ctfdProvisionedAt) {
-        log('participant_skipped', { registrationId: registration.id, reason: manualReview.code })
-        issues.push({ registrationId: registration.id, code: manualReview.code })
-        continue
-      }
-
-      const result = await provisionParticipant(prisma, registration.id, config, log)
+      const result = await provisionParticipant(prisma, registration.id, ctfdConfig, log)
       if (result.error) {
         issues.push({ registrationId: registration.id, code: result.error.code })
-        if (result.stopReason) {
-          stopReason = result.stopReason
-          break
-        }
       } else {
-        sent += 1
+        provisionedCount += 1
       }
-      if (processed < pending.length) await delay(550)
     }
-    const summary = { pending: pending.length, sent, unprocessed: pending.length - processed, stopReason }
+    const summary = { pending: pending.length, provisioned: provisionedCount, unprocessed: pending.length - processed, stopReason }
     log('batch_completed', { ...summary, issueCount: issues.length })
     return Response.json(success({ ...summary, issues }))
   } catch {

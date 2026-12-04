@@ -1,14 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
-import {
-  buildFlagshipCredentialsEmail,
-  generateFlagshipPassword,
-  sendFlagshipCredentialsEmail,
-} from '@/server/email/flagship-credentials'
-import {
-  getResendConfig,
-  ResendConfigurationError,
-  ResendDeliveryError,
-} from '@/server/email/resend'
+import { describe, expect, it } from 'vitest'
+import { generateFlagshipPassword } from '@/server/ctfd/password'
+import { buildFlagshipCredentialsEmail } from '@/server/email/messages/flagship-credentials'
 
 describe('flagship password generator', () => {
   it('generates an 8-character password mixing uppercase, lowercase, digits, and special characters', () => {
@@ -26,27 +18,7 @@ describe('flagship password generator', () => {
   })
 })
 
-describe('Resend configuration and credentials email', () => {
-  it('requires RESEND_API_KEY and RESEND_FROM_EMAIL and reads optional RESEND_REPLY_TO', () => {
-    expect(() => getResendConfig({ NODE_ENV: 'test' })).toThrow(ResendConfigurationError)
-    expect(() => getResendConfig({ NODE_ENV: 'test', RESEND_API_KEY: 're_test' })).toThrow(
-      ResendConfigurationError
-    )
-
-    expect(
-      getResendConfig({
-        NODE_ENV: 'test',
-        RESEND_API_KEY: ' re_test_123 ',
-        RESEND_FROM_EMAIL: ' HackShield <noreply@iitp.ac.in> ',
-        RESEND_REPLY_TO: ' hackshield@iitp.ac.in ',
-      })
-    ).toEqual({
-      apiKey: 're_test_123',
-      fromEmail: 'HackShield <noreply@iitp.ac.in>',
-      replyTo: 'hackshield@iitp.ac.in',
-    })
-  })
-
+describe('flagship credentials message builder', () => {
   it('escapes HTML values in the generated email body and includes username and password', () => {
     const email = buildFlagshipCredentialsEmail({
       fullName: 'Aayush <Admin>',
@@ -54,77 +26,11 @@ describe('Resend configuration and credentials email', () => {
       password: 'A7!k9*Zm',
     })
 
+    expect(email.subject).toContain('Defend The Village')
     expect(email.html).toContain('Aayush &lt;Admin&gt;')
     expect(email.html).toContain('aayush.01')
     expect(email.html).toContain('A7!k9*Zm')
     expect(email.text).toContain('Username: aayush.01')
     expect(email.text).toContain('Password: A7!k9*Zm')
-  })
-
-  it('posts the credentials email to Resend and surfaces delivery errors cleanly', async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(
-      new Response(JSON.stringify({ id: 'email_123' }), {
-        status: 200,
-        headers: { 'content-type': 'application/json' },
-      })
-    )
-
-    const result = await sendFlagshipCredentialsEmail(
-      {
-        to: 'student@iitp.ac.in',
-        fullName: 'Test Student',
-        ctfdUsername: 'test.student',
-        password: 'A7!k9*Zm',
-      },
-      {
-        apiKey: 're_test_key',
-        fromEmail: 'HackShield <noreply@hackshield.test>',
-        replyTo: 'support@hackshield.test',
-      },
-      fetchMock as unknown as typeof fetch
-    )
-
-    expect(result).toEqual({ id: 'email_123' })
-    expect(fetchMock).toHaveBeenCalledTimes(1)
-
-    const [url, options] = fetchMock.mock.calls[0]
-    expect(url).toBe('https://api.resend.com/emails')
-    expect(options.method).toBe('POST')
-    expect(options.headers).toMatchObject({
-      Authorization: 'Bearer re_test_key',
-      'Content-Type': 'application/json',
-    })
-
-    const sentBody = JSON.parse(options.body as string) as Record<string, unknown>
-    expect(sentBody).toMatchObject({
-      from: 'HackShield <noreply@hackshield.test>',
-      to: ['student@iitp.ac.in'],
-      reply_to: 'support@hackshield.test',
-    })
-    expect(sentBody.html).toContain('test.student')
-    expect(sentBody.html).toContain('A7!k9*Zm')
-
-    fetchMock.mockResolvedValueOnce(
-      new Response(JSON.stringify({ message: 'Invalid API key' }), {
-        status: 403,
-        headers: { 'content-type': 'application/json' },
-      })
-    )
-
-    await expect(
-      sendFlagshipCredentialsEmail(
-        {
-          to: 'student@iitp.ac.in',
-          fullName: 'Test Student',
-          ctfdUsername: 'test.student',
-          password: 'A7!k9*Zm',
-        },
-        {
-          apiKey: 're_bad_key',
-          fromEmail: 'HackShield <noreply@hackshield.test>',
-        },
-        fetchMock as unknown as typeof fetch
-      )
-    ).rejects.toBeInstanceOf(ResendDeliveryError)
   })
 })
