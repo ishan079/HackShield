@@ -1,9 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { resetProvisioningRateLimitForTests } from '@/server/security/provisioning-rate-limit'
 
-const state = vi.hoisted(() => ({ findFirst: vi.fn(), update: vi.fn() }))
+const state = vi.hoisted(() => ({ findFirst: vi.fn(), findMany: vi.fn(), findUnique: vi.fn(), update: vi.fn(), queryRaw: vi.fn() }))
 vi.mock('@/lib/prisma', () => ({
-  getPrisma: () => ({ flagshipRegistration: state }),
+  getPrisma: () => ({
+    flagshipRegistration: state,
+    $transaction: (callback: (tx: unknown) => unknown) => callback({ flagshipRegistration: state, $queryRaw: state.queryRaw }),
+  }),
 }))
 
 import { POST } from '@/app/api/v1/internal/ctf/flagship/provision/route'
@@ -40,6 +43,9 @@ describe('manual flagship CTFd provisioning route', () => {
     vi.stubEnv('RESEND_FROM_EMAIL', 'HackShield <notifications@hackshield.test>')
     vi.stubEnv('RESEND_REPLY_TO', 'team@hackshield.test')
     state.findFirst.mockReset().mockResolvedValue({ ...registration })
+    state.findUnique.mockReset().mockResolvedValue({ ...registration })
+    state.findMany.mockReset().mockResolvedValue([])
+    state.queryRaw.mockReset().mockResolvedValue([{ acquired: true }])
     state.update.mockReset().mockResolvedValue({ ...registration })
     fetchMock = vi.fn()
       .mockResolvedValueOnce(new Response(JSON.stringify({ success: true, data: { id: 47 } }), { status: 200 }))
@@ -86,10 +92,89 @@ describe('manual flagship CTFd provisioning route', () => {
   })
 
   it('will not automatically repeat a credentials send', async () => {
-    state.findFirst.mockResolvedValueOnce({ ...registration, credentialsEmailSentAt: new Date() })
+    state.findUnique.mockResolvedValueOnce({ ...registration, credentialsEmailSentAt: new Date() })
     const response = await POST(request({ ctfdUsername: 'registration.test' }))
     expect(response.status).toBe(409)
     await expect(response.json()).resolves.toMatchObject({ success: false, error: { code: 'ALREADY_PROVISIONED' } })
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('sends for pending active registrations and reports accounts that require review', async () => {
+    state.findMany.mockResolvedValueOnce([
+      { id: 'previous-attempt', ctfdUserId: '46', ctfdProvisionedAt: new Date() },
+      registration,
+    ])
+
+    const response = await POST(request({ scope: 'all' }))
+
+    expect(response.status).toBe(200)
+    await expect(response.json()).resolves.toMatchObject({
+      success: true,
+      data: {
+        pending: 2, sent: 1, unprocessed: 0, stopReason: null,
+        issues: [{ registrationId: 'previous-attempt', code: 'PROVISIONING_REQUIRES_REVIEW' }],
+      },
+    })
+    expect(state.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { status: 'REGISTERED', credentialsEmailSentAt: null },
+    }))
+    expect(state.findUnique).toHaveBeenCalledTimes(1)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('returns zero sends when there are no pending registrations', async () => {
+    const response = await POST(request({ scope: 'all' }))
+    expect(response.status).toBe(200)
+    await expect(response.json()).resolves.toMatchObject({
+      data: { pending: 0, sent: 0, unprocessed: 0, stopReason: null, issues: [] },
+    })
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('stops the bulk pass on a provider rate limit and reports the remaining count', async () => {
+    const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {})
+    state.findMany.mockResolvedValueOnce([registration, { ...registration, id: 'registration-2' }])
+    fetchMock.mockReset()
+      .mockResolvedValueOnce(Response.json({ success: true, data: { id: 47 } }))
+      .mockResolvedValueOnce(Response.json({ message: 'rate limited' }, { status: 429 }))
+
+    try {
+      const response = await POST(request({ scope: 'all' }))
+      await expect(response.json()).resolves.toMatchObject({
+        data: {
+          pending: 2, sent: 0, unprocessed: 1, stopReason: 'EMAIL_RATE_LIMIT',
+          issues: [{ registrationId: registration.id, code: 'CREDENTIALS_EMAIL_FAILED' }],
+        },
+      })
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+      expect(state.update).toHaveBeenCalledTimes(1)
+    } finally {
+      errorLog.mockRestore()
+    }
+  })
+
+  it('does not treat the username all as a bulk send or accept a mixed request', async () => {
+    state.findFirst.mockResolvedValueOnce(null)
+    expect((await POST(request({ ctfdUsername: 'all' }))).status).toBe(404)
+    expect((await POST(request({ scope: 'all', ctfdUsername: 'registration.test' }))).status).toBe(422)
+    expect(state.findMany).not.toHaveBeenCalled()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('rejects the cron secret for bulk provisioning', async () => {
+    vi.stubEnv('CRON_SECRET', 'cron-token')
+    expect((await POST(request({ scope: 'all' }, 'cron-token'))).status).toBe(401)
+    expect(state.findMany).not.toHaveBeenCalled()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('does not create another account when a concurrent request holds the lock', async () => {
+    state.queryRaw.mockResolvedValueOnce([{ acquired: false }])
+    const response = await POST(request({ ctfdUsername: 'registration.test' }))
+    expect(response.status).toBe(409)
+    await expect(response.json()).resolves.toMatchObject({
+      error: { code: 'PROVISIONING_IN_PROGRESS' },
+    })
     expect(fetchMock).not.toHaveBeenCalled()
   })
 

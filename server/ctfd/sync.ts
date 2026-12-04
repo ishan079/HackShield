@@ -1,171 +1,136 @@
 import type { PrismaClient } from '@/generated/prisma/client'
 import { CTFdRequestError, getCTFdPublicJson } from '@/server/ctfd/client'
 
-interface CTFdTeamListItem {
-  id: number
-  name: string
-  captain_id: number | null
-}
-
-interface CTFdTeamDetail extends CTFdTeamListItem {
-  members: number[]
-}
-
-interface CTFdScoreboardMember {
-  id: number
-  name: string
-}
-
-interface CTFdScoreboardEntry {
-  pos: number
-  account_id: number
-  account_type: string
-  name: string
-  score: number
-  members: CTFdScoreboardMember[]
-}
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 }
 
-function asNumber(value: unknown): number | null {
-  return typeof value === 'number' && Number.isFinite(value) ? value : null
+function readId(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0 || value > 2_147_483_647) {
+    throw new CTFdRequestError('CTFd returned an invalid identifier or position.')
+  }
+  return value
 }
 
-function asString(value: unknown): string | null {
-  return typeof value === 'string' && value.trim() ? value : null
+function readName(value: unknown): string {
+  if (typeof value !== 'string' || !value.trim()) {
+    throw new CTFdRequestError('CTFd returned an invalid team name.')
+  }
+  return value
 }
 
-async function readJson(response: Response): Promise<Record<string, unknown>> {
-  const body = await response.json().catch(() => null)
+async function fetchJson(path: string) {
+  const response = await getCTFdPublicJson(path)
+  const body: unknown = await response.json().catch(() => null)
   if (!response.ok || !isRecord(body) || body.success !== true) {
     throw new CTFdRequestError('CTFd returned an invalid public response.', response.status)
   }
   return body
 }
 
-function parseTeams(body: Record<string, unknown>): CTFdTeamListItem[] {
-  if (!Array.isArray(body.data)) throw new CTFdRequestError('CTFd teams response is missing data.')
-  return body.data.flatMap((item) => {
-    if (!isRecord(item)) return []
-    const id = asNumber(item.id)
-    const name = asString(item.name)
-    const captainId = item.captain_id === null ? null : asNumber(item.captain_id)
-    return id !== null && name && (item.captain_id === null || captainId !== null)
-      ? [{ id, name, captain_id: captainId }]
-      : []
-  })
+function readList(value: unknown): unknown[] {
+  if (!Array.isArray(value)) throw new CTFdRequestError('CTFd returned an invalid list.')
+  return value
 }
 
-function parseTeamDetail(body: Record<string, unknown>): CTFdTeamDetail {
-  if (!isRecord(body.data)) throw new CTFdRequestError('CTFd team detail response is missing data.')
-  const id = asNumber(body.data.id)
-  const name = asString(body.data.name)
-  const captainId = body.data.captain_id === null ? null : asNumber(body.data.captain_id)
-  const members = Array.isArray(body.data.members)
-    ? body.data.members.map(asNumber).filter((id): id is number => id !== null)
-    : null
-  if (id === null || !name || (body.data.captain_id !== null && captainId === null) || !members) {
-    throw new CTFdRequestError('CTFd team detail has an invalid shape.')
+async function fetchTeamIds() {
+  const ids = new Set<number>()
+  let pages = 1
+  for (let page = 1; page <= pages; page += 1) {
+    const body = await fetchJson(page === 1 ? '/api/v1/teams' : `/api/v1/teams?page=${page}`)
+    if (page === 1 && isRecord(body.meta) && body.meta.pagination !== undefined) {
+      const pagination = body.meta.pagination
+      if (!isRecord(pagination)) throw new CTFdRequestError('CTFd returned invalid team pagination.')
+      pages = pagination.pages === 0 ? 1 : readId(pagination.pages)
+    }
+    for (const item of readList(body.data)) {
+      if (!isRecord(item)) throw new CTFdRequestError('CTFd returned an invalid team.')
+      ids.add(readId(item.id))
+    }
   }
-  return { id, name, captain_id: captainId, members }
+  return [...ids]
 }
 
-function parseScoreboard(body: Record<string, unknown>): CTFdScoreboardEntry[] {
-  if (!Array.isArray(body.data)) throw new CTFdRequestError('CTFd scoreboard response is missing data.')
-  return body.data.flatMap((item) => {
-    if (!isRecord(item) || item.account_type !== 'team') return []
-    const position = asNumber(item.pos)
-    const teamId = asNumber(item.account_id)
-    const name = asString(item.name)
-    const score = asNumber(item.score)
-    const members = Array.isArray(item.members)
-      ? item.members.flatMap((member) => {
-        if (!isRecord(member)) return []
-        const id = asNumber(member.id)
-        const memberName = asString(member.name)
-        return id !== null && memberName ? [{ id, name: memberName }] : []
-      })
-      : []
-    return position !== null && teamId !== null && name && score !== null
-      ? [{ pos: position, account_id: teamId, account_type: 'team', name, score, members }]
-      : []
-  })
-}
-
-async function fetchTeams(): Promise<CTFdTeamListItem[]> {
-  const first = await readJson(await getCTFdPublicJson('/api/v1/teams'))
-  const teams = parseTeams(first)
-  const pagination = isRecord(first.meta) && isRecord(first.meta.pagination) ? first.meta.pagination : null
-  const pages = pagination ? asNumber(pagination.pages) ?? 1 : 1
-
-  for (let page = 2; page <= pages; page += 1) {
-    teams.push(...parseTeams(await readJson(await getCTFdPublicJson(`/api/v1/teams?page=${page}`))))
+async function fetchTeamDetail(teamId: number) {
+  const { data } = await fetchJson(`/api/v1/teams/${teamId}`)
+  if (!isRecord(data) || data.id !== teamId) {
+    throw new CTFdRequestError('CTFd returned invalid team details.')
   }
-  return teams
+  return {
+    id: teamId,
+    name: readName(data.name),
+    captainUserId: data.captain_id === null ? null : String(readId(data.captain_id)),
+    memberIds: [...new Set(readList(data.members).map((id) => String(readId(id))))],
+  }
 }
 
-async function fetchTeamDetail(teamId: number): Promise<CTFdTeamDetail> {
-  return parseTeamDetail(await readJson(await getCTFdPublicJson(`/api/v1/teams/${teamId}`)))
+async function fetchScoreboard() {
+  const { data } = await fetchJson('/api/v1/scoreboard')
+  const entries = new Map<number, { teamId: number; rank: number; score: number }>()
+  for (const item of readList(data)) {
+    if (!isRecord(item) || typeof item.account_type !== 'string') {
+      throw new CTFdRequestError('CTFd returned an invalid scoreboard entry.')
+    }
+    if (item.account_type !== 'team') continue
+    const teamId = readId(item.account_id)
+    if (typeof item.score !== 'number' || !Number.isFinite(item.score) || entries.has(teamId)) {
+      throw new CTFdRequestError('CTFd returned an invalid team score.')
+    }
+    entries.set(teamId, { teamId, rank: readId(item.pos), score: item.score })
+  }
+  return entries
 }
 
-export async function syncCTFdTeamsAndScoreboard(prisma: PrismaClient, now = new Date()): Promise<{
-  teams: number
-  members: number
-  scoreboardEntries: number
-}> {
-  const [teams, scoreboardResponse] = await Promise.all([
-    fetchTeams(),
-    getCTFdPublicJson('/api/v1/scoreboard').then(readJson),
-  ])
-  const scoreboard = parseScoreboard(scoreboardResponse)
-  const details = await Promise.all(teams.map((team) => fetchTeamDetail(team.id)))
-  const scoreboardByTeam = new Map(scoreboard.map((entry) => [entry.account_id, entry]))
-  const userNames = new Map<string, string>()
-  for (const entry of scoreboard) {
-    for (const member of entry.members) userNames.set(String(member.id), member.name)
+export async function syncCTFdTeamsAndScoreboard(prisma: PrismaClient, now = new Date()) {
+  const [teamIds, scoreboard] = await Promise.all([fetchTeamIds(), fetchScoreboard()])
+  const details: Awaited<ReturnType<typeof fetchTeamDetail>>[] = []
+  const detailConcurrency = 16
+  for (let i = 0; i < teamIds.length; i += detailConcurrency) {
+    details.push(...await Promise.all(teamIds.slice(i, i + detailConcurrency).map(fetchTeamDetail)))
   }
 
-  await prisma.$transaction(async (tx) => {
-    for (const team of details) {
-      const memberIds = new Set(team.members.map(String))
-      if (team.captain_id !== null) memberIds.add(String(team.captain_id))
+  return prisma.$transaction(async (tx) => {
+    const registrations = await tx.flagshipRegistration.findMany({
+      where: { status: 'REGISTERED', ctfdUserId: { not: null } },
+      select: { ctfdUserId: true, ctfdUsername: true },
+    })
+    const recognisedUsers = new Map(registrations.map((row) => [row.ctfdUserId, row.ctfdUsername]))
+    const userIds = new Set<string>()
+    const teams = []
+    const memberships = []
+    const scores = []
 
+    for (const { id, name, captainUserId, memberIds } of details) {
+      if (captainUserId === null || !recognisedUsers.has(captainUserId)) continue
+
+      teams.push({ id, name, captainUserId, lastSyncedAt: now })
+      userIds.add(captainUserId)
       for (const userId of memberIds) {
-        await tx.cTFdUser.upsert({
-          where: { id: userId },
-          create: { id: userId, username: userNames.get(userId), lastSyncedAt: now },
-          update: { username: userNames.get(userId), lastSyncedAt: now },
-        })
+        if (!recognisedUsers.has(userId)) continue
+        userIds.add(userId)
+        memberships.push({ teamId: id, userId, isCaptain: userId === captainUserId, lastSyncedAt: now })
       }
-
-      await tx.cTFdTeam.upsert({
-        where: { id: team.id },
-        create: { id: team.id, name: team.name, captainUserId: team.captain_id === null ? null : String(team.captain_id), lastSyncedAt: now },
-        update: { name: team.name, captainUserId: team.captain_id === null ? null : String(team.captain_id), lastSyncedAt: now },
-      })
-
-      await tx.cTFdTeamMember.deleteMany({
-        where: { teamId: team.id, ...(memberIds.size ? { userId: { notIn: [...memberIds] } } : {}) },
-      })
-      for (const userId of memberIds) {
-        await tx.cTFdTeamMember.upsert({
-          where: { teamId_userId: { teamId: team.id, userId } },
-          create: { teamId: team.id, userId, isCaptain: userId === String(team.captain_id), lastSyncedAt: now },
-          update: { isCaptain: userId === String(team.captain_id), lastSyncedAt: now },
-        })
-      }
+      const score = scoreboard.get(id)
+      if (score) scores.push({ ...score, fetchedAt: now })
     }
 
-    await tx.cTFdScoreboardEntry.createMany({
-      data: scoreboard.map((entry) => ({ fetchedAt: now, teamId: entry.account_id, rank: entry.pos, score: entry.score })),
-    })
-  })
+    // These tables serve the latest successful view. Team deletion also clears membership and score rows.
+    await tx.cTFdTeam.deleteMany()
+    await tx.cTFdUser.deleteMany()
+    if (userIds.size) {
+      await tx.cTFdUser.createMany({
+        data: [...userIds].map((id) => ({ id, username: recognisedUsers.get(id), lastSyncedAt: now })),
+      })
+    }
+    if (teams.length) await tx.cTFdTeam.createMany({ data: teams })
+    if (memberships.length) await tx.cTFdTeamMember.createMany({ data: memberships })
+    if (scores.length) await tx.cTFdScoreboardEntry.createMany({ data: scores })
 
-  return {
-    teams: details.length,
-    members: details.reduce((total, team) => total + new Set(team.members).size, 0),
-    scoreboardEntries: scoreboardByTeam.size,
-  }
+    return {
+      syncedAt: now.toISOString(),
+      recognisedTeams: teams.length,
+      recognisedMembers: memberships.length,
+      scoreboardEntries: scores.length,
+    }
+  }, { isolationLevel: 'Serializable' })
 }
