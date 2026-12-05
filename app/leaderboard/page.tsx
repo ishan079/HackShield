@@ -1,17 +1,24 @@
 import Link from 'next/link'
 import { ArrowLeft, Trophy } from 'lucide-react'
-import LeaderboardList from '@/components/LeaderboardList'
-import type { PwnCollegeLeaderboardEntry } from '@/server/pwn-college/contracts'
-import { FROZEN_MINI_CTF_LEADERBOARD } from '@/server/pwn-college/frozen-mini-ctf-leaderboard'
+import FlagshipLeaderboardList from '@/components/FlagshipLeaderboardList'
+import { getPrisma } from '@/lib/prisma'
+import { getFlagshipTeamLeaderboard, type FlagshipLeaderboardEntry } from '@/server/ctfd/leaderboard'
+
+export const dynamic = 'force-dynamic'
 
 export default async function LeaderboardPage() {
-  const entries: readonly PwnCollegeLeaderboardEntry[] = FROZEN_MINI_CTF_LEADERBOARD
+  let entries: FlagshipLeaderboardEntry[] = []
+  try {
+    entries = await getFlagshipTeamLeaderboard(getPrisma())
+  } catch (error) {
+    console.error('Failed to load flagship team leaderboard:', error)
+  }
 
   return (
     <main id="main-content" style={{ minHeight: '100vh', padding: '150px 24px 90px' }}>
       <section style={{ width: 'min(920px, 100%)', margin: '0 auto' }}>
         <Link
-          href="/ctf?type=mini"
+          href="/ctf/defendthevillage"
           transitionTypes={['nav-back']}
           className="hs-hit-slop"
           style={{
@@ -25,7 +32,7 @@ export default async function LeaderboardPage() {
             textDecoration: 'none',
           }}
         >
-          <ArrowLeft size={16} aria-hidden="true" /> Back to Mini CTF
+          <ArrowLeft size={16} aria-hidden="true" /> Back to Defend The Village
         </Link>
 
         <div className="hs-glass-card" style={{ padding: 'clamp(24px, 5vw, 46px)' }}>
@@ -50,7 +57,7 @@ export default async function LeaderboardPage() {
                   marginBottom: '8px',
                 }}
               >
-                HackShield Mini CTF
+                Defend The Village CTF
               </p>
               <h1
                 style={{
@@ -72,7 +79,7 @@ export default async function LeaderboardPage() {
                   color: 'var(--text-secondary)',
                 }}
               >
-                Top 10 participants.
+                Live team standings with registered participant names.
               </p>
             </div>
             <div
@@ -114,10 +121,10 @@ export default async function LeaderboardPage() {
                   margin: '0 0 14px',
                 }}
               >
-                No leaderboard results yet.
+                No team scores yet.
               </p>
               <Link
-                href="/ctf?type=mini"
+                href="/ctf/defendthevillage"
                 transitionTypes={['nav-forward']}
                 className="hs-pressable"
                 style={{
@@ -133,11 +140,11 @@ export default async function LeaderboardPage() {
                   textDecoration: 'none',
                 }}
               >
-                Explore Mini CTF Challenges →
+                Go to Defend The Village →
               </Link>
             </div>
           ) : (
-            <LeaderboardList entries={entries} />
+            <FlagshipLeaderboardList entries={entries} />
           )}
         </div>
       </section>

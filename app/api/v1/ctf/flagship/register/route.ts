@@ -58,7 +58,14 @@ export async function POST(request: Request): Promise<Response> {
     console.info('Flagship registration saved', { registrationId: registration.registrationId })
   } catch (error) {
     if (error instanceof DuplicateFlagshipRegistrationError) {
-      return Response.json(failure('ALREADY_REGISTERED', error.message), { status: 409 })
+      return Response.json(
+        failure(
+          'ALREADY_REGISTERED',
+          error.message,
+          error.field ? [{ field: error.field, issue: error.message }] : undefined
+        ),
+        { status: 409 }
+      )
     }
     console.error('Flagship registration could not be saved.')
     return Response.json(failure('INTERNAL_ERROR', 'An unexpected server error occurred.'), { status: 500 })
@@ -91,7 +98,7 @@ export async function POST(request: Request): Promise<Response> {
         error instanceof CTFdRequestError ? error.statusCode : 'unexpected'
       )
       return Response.json(
-        failure('CTFD_PROVISIONING_FAILED', 'Could not create your CTFd account. Please try again.'),
+        failure('CTFD_PROVISIONING_FAILED', 'Username not available. Try a different username'),
         { status: 502 }
       )
     }

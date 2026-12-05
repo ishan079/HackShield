@@ -800,7 +800,7 @@ function CTFContent() {
                                                             minLength={2}
                                                             maxLength={120}
                                                             required
-                                                            placeholder="Your full name"
+                                                            placeholder="Your full name (As per institute ID)"
                                                             value={regForm.fullName}
                                                             onChange={(e) => {
                                                                 setRegForm({...regForm, fullName: e.target.value})

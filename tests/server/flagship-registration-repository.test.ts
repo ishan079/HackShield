@@ -66,15 +66,27 @@ describe('flagship registration storage', () => {
           { mobileNumber: '9876543210' },
         ],
       },
-      select: { id: true },
+      select: {
+        id: true,
+        emailNormalized: true,
+        ctfdUsernameNormalized: true,
+        mobileNumber: true,
+      },
     })
 
     findFirst.mockClear()
     await repo.register(request, { email: false, username: false, mobileNumber: false })
     expect(findFirst).not.toHaveBeenCalled()
 
-    findFirst.mockResolvedValueOnce({ id: 'existing-1' })
+    findFirst.mockResolvedValueOnce({ id: 'existing-1', emailNormalized: 'student@iitp.ac.in' })
     await expect(repo.register(request, { email: true, username: false, mobileNumber: false }))
-      .rejects.toBeInstanceOf(DuplicateFlagshipRegistrationError)
+      .rejects.toMatchObject({ field: 'email' })
+
+    findFirst.mockResolvedValueOnce({ id: 'existing-2', ctfdUsernameNormalized: 'test.student' })
+    await expect(repo.register(request, { email: false, username: true, mobileNumber: false }))
+      .rejects.toMatchObject({
+        field: 'ctfdUsername',
+        message: 'This username is not available. Please choose another.',
+      })
   })
 })

@@ -108,7 +108,12 @@ describe('flagship registration route', () => {
           { mobileNumber: '9876543210' },
         ],
       },
-      select: { id: true },
+      select: {
+        id: true,
+        emailNormalized: true,
+        ctfdUsernameNormalized: true,
+        mobileNumber: true,
+      },
     })
   })
 })

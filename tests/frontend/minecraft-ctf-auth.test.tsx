@@ -82,4 +82,35 @@ describe('Defend The Village registration page', () => {
       'Registration complete for test.participant. The organizers will send your CTFd credentials to participant@iitp.ac.in once your account is provisioned.'
     )
   })
+
+  it('displays duplicate username unavailability message below the CTFd Username field', async () => {
+    const { api } = await import('@/lib/api')
+    vi.mocked(api.preRegisterFlagship).mockResolvedValueOnce({
+      success: false,
+      error: {
+        code: 'ALREADY_REGISTERED',
+        message: 'This username is not available. Please choose another.',
+        details: [{ field: 'ctfdUsername', issue: 'This username is not available. Please choose another.' }],
+      },
+      timestamp: '2026-12-05T00:00:00.000Z',
+    })
+
+    const user = userEvent.setup()
+    render(<MinecraftCTFAuthPage />)
+
+    await user.type(screen.getByLabelText('Full Name'), 'Test Participant')
+    await user.type(screen.getByLabelText('Roll No.'), '2401CS01')
+    await user.selectOptions(screen.getByLabelText('Subject'), 'BSc CSDA')
+    await user.selectOptions(screen.getByLabelText('Semester'), '3')
+    await user.type(screen.getByLabelText('Institute Email'), 'participant@iitp.ac.in')
+    await user.type(screen.getByLabelText('CTFd Username'), 'taken.user')
+    await user.type(screen.getByLabelText('Mobile Number'), '9876543210')
+    await user.click(screen.getByRole('button', { name: 'View Official Rulebook' }))
+    await user.click(screen.getByRole('button', { name: 'Close rulebook' }))
+    await user.click(screen.getByLabelText(/I have read the rulebook/i))
+    await user.click(screen.getByRole('button', { name: 'Submit Registration' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent('This username is not available. Please choose another.')
+    expect(screen.getByLabelText('CTFd Username')).toHaveAttribute('aria-invalid', 'true')
+  })
 })

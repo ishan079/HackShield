@@ -4,13 +4,25 @@ import {
 } from '@/server/flagship'
 import type { FlagshipRegistrationDto, FlagshipRegistrationRequest } from '@/types/api'
 
-export class DuplicateFlagshipRegistrationError extends Error {}
+export type FlagshipDuplicateField = 'ctfdUsername' | 'email' | 'mobileNumber'
+
+export class DuplicateFlagshipRegistrationError extends Error {
+  constructor(
+    message: string,
+    readonly field?: FlagshipDuplicateField
+  ) {
+    super(message)
+  }
+}
 
 interface RegistrationRow {
   id: string
   fullName: string
   email: string
+  emailNormalized?: string
   ctfdUsername: string
+  ctfdUsernameNormalized?: string
+  mobileNumber?: string
   status: string
   registeredAt: Date
   ctfdUserId: string | null
@@ -104,9 +116,32 @@ export class FlagshipRegistrationRepository {
     if (duplicateFilters.length > 0 && this.database.flagshipRegistration.findFirst) {
       const existing = await this.database.flagshipRegistration.findFirst({
         where: { OR: duplicateFilters },
-        select: { id: true },
-      })
+        select: {
+          id: true,
+          emailNormalized: true,
+          ctfdUsernameNormalized: true,
+          mobileNumber: true,
+        },
+      }) as Partial<RegistrationRow> | null
       if (existing) {
+        if (checks.username && existing.ctfdUsernameNormalized === ctfdUsernameNormalized) {
+          throw new DuplicateFlagshipRegistrationError(
+            'This username is not available. Please choose another.',
+            'ctfdUsername'
+          )
+        }
+        if (checks.email && existing.emailNormalized === emailNormalized) {
+          throw new DuplicateFlagshipRegistrationError(
+            'An account is already registered with this email address.',
+            'email'
+          )
+        }
+        if (checks.mobileNumber && existing.mobileNumber === mobileNumber) {
+          throw new DuplicateFlagshipRegistrationError(
+            'An account is already registered with this mobile number.',
+            'mobileNumber'
+          )
+        }
         throw new DuplicateFlagshipRegistrationError(
           'An account is already registered with one of these details.'
         )
@@ -136,6 +171,14 @@ export class FlagshipRegistrationRepository {
       }
     } catch (error) {
       if ((error as { code?: string }).code === 'P2002') {
+        const target = (error as { meta?: { target?: unknown } }).meta?.target
+        const targetText = Array.isArray(target) ? target.join(',') : String(target ?? '')
+        if (targetText.includes('ctfd_username')) {
+          throw new DuplicateFlagshipRegistrationError(
+            'This username is not available. Please choose another.',
+            'ctfdUsername'
+          )
+        }
         throw new DuplicateFlagshipRegistrationError(
           'An account is already registered with your email or mobile number.'
         )

@@ -80,12 +80,28 @@ export default function MinecraftCTFAuthPage() {
       semester: Number(form.semester), email: form.email.trim(), mobileNumber: form.mobileNumber.trim(), ctfdUsername: form.ctfdUsername.trim(),
     })
     setSubmitting(false)
-    setStatus(result.success
-      ? {
-          kind: 'success',
-          text: `Registration complete for ${result.data.ctfdUsername}. The organizers will send your CTFd credentials to ${form.email.trim()} once your account is provisioned.`,
+    if (result.success) {
+      setStatus({
+        kind: 'success',
+        text: `Registration complete for ${result.data.ctfdUsername}. The organizers will send your CTFd credentials to ${form.email.trim()} once your account is provisioned.`,
+      })
+      return
+    }
+
+    const fieldErrors: Partial<Record<Field, string>> = {}
+    if (Array.isArray(result.error.details)) {
+      for (const detail of result.error.details) {
+        if (detail.field in form) {
+          fieldErrors[detail.field as Field] = detail.issue
         }
-      : { kind: 'error', text: result.error.message })
+      }
+    }
+    if (Object.keys(fieldErrors).length > 0) {
+      setErrors((prev) => ({ ...prev, ...fieldErrors }))
+      setStatus({ kind: 'idle', text: '' })
+      return
+    }
+    setStatus({ kind: 'error', text: result.error.message })
   }
   const error = (field: Field) => errors[field] && <p id={`${field}-error`} className="mc-auth-field-error" role="alert">{errors[field]}</p>
 
