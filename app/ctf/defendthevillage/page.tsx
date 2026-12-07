@@ -19,6 +19,7 @@ import {
   HelpCircle,
   Lock,
   LogIn,
+  MessageSquare,
   Radio,
   Search,
   Shield,
@@ -614,6 +615,16 @@ export default function MinecraftCTFPage() {
                   >
                     <LogIn size={15} aria-hidden="true" />
                     <span>Login</span>
+                  </a>
+                  <a
+                    href="https://discord.gg/UuKzmhJ2s"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mc-btn-secondary mc-readme-trigger"
+                  >
+                    <MessageSquare size={15} aria-hidden="true" />
+                    <span>Join Discord</span>
+                    <ArrowUpRight size={14} aria-hidden="true" />
                   </a>
                 </div>
               </motion.div>
@@ -1246,11 +1257,21 @@ export default function MinecraftCTFPage() {
               <FlagshipCredentialHelp />
             </div>
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+            <div className="mc-hero-actions">
               <Link href="/ctf/defendthevillage/auth" className="mc-btn-primary">
                 <span>Participate Now</span>
                 <ArrowRight size={15} aria-hidden="true" />
               </Link>
+              <a
+                href="https://discord.gg/UuKzmhJ2s"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mc-btn-secondary"
+              >
+                <MessageSquare size={15} aria-hidden="true" />
+                <span>Join Discord</span>
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
               <a
                 href="https://chat.whatsapp.com/Kk4EPaNeHkp8oNQZ8O0ZR7"
                 target="_blank"

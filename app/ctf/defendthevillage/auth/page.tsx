@@ -4,7 +4,7 @@ import FlagshipCredentialHelp from '@/components/FlagshipCredentialHelp'
 import { useEffect, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { MotionConfig, motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, BookOpen, FileText, GraduationCap, Hash, LogIn, Mail, User } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, FileText, GraduationCap, Hash, LogIn, Mail, MessageSquare, User } from 'lucide-react'
 import DefendVillageRulebookModal from '@/components/DefendVillageRulebookModal'
 import { api } from '@/lib/api'
 import { MINI_CTF_SUBJECTS, type MiniCtfSubject } from '@/types/api'
@@ -132,6 +132,9 @@ export default function MinecraftCTFAuthPage() {
             <button type="submit" className="mc-btn-primary" disabled={submitting || !hasViewedRulebook || !agreedToRulebook} style={{ width: '100%', marginTop: 8 }}><span>{submitting ? 'Registering…' : 'Submit Registration'}</span><ArrowRight size={15} aria-hidden="true" /></button>
             <a href="/ctf/defendthevillage/login" className="mc-rulebook-button" style={{ marginTop: 10, justifyContent: 'center', textDecoration: 'none' }}>
               <LogIn size={16} aria-hidden="true" /><span>Already have an account? Log in</span>
+            </a>
+            <a href="https://discord.gg/UuKzmhJ2s" target="_blank" rel="noopener noreferrer" className="mc-rulebook-button" style={{ marginTop: 10, justifyContent: 'center', textDecoration: 'none' }}>
+              <MessageSquare size={16} aria-hidden="true" /><span>Join CTF Discord</span><ArrowUpRight size={15} aria-hidden="true" />
             </a>
           </form>
           {status.kind !== 'idle' && <div role="status" aria-live="polite" className={`mc-auth-status ${status.kind}`}>{status.text}</div>}

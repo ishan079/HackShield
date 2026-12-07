@@ -1591,6 +1591,48 @@
     padding-top: 98px;
   }
 
+  .mc-hero-action-stack {
+    width: 100%;
+  }
+
+  .mc-hero-actions {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .mc-hero-actions .mc-btn-primary,
+  .mc-hero-actions .mc-btn-secondary {
+    flex: 1 1 auto;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .mc-readme-trigger {
+    min-height: 44px;
+    padding: 10px 14px;
+  }
+
+  .mc-filter-row {
+    gap: 8px;
+  }
+
+  .mc-filter-btn {
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+
+  .mc-auth-shell {
+    padding: 96px 14px 48px;
+  }
+
+  .mc-auth-card {
+    padding: 22px 18px;
+  }
+
+  .mc-rulebook-button {
+    min-height: 44px;
+  }
+
   .mc-hero-strip,
   .mc-timeline-grid,
   .mc-spec-grid,
