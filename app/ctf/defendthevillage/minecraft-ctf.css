@@ -485,13 +485,14 @@
   padding: 20px;
   background: rgba(3, 7, 18, 0.82);
   backdrop-filter: blur(8px);
+  overscroll-behavior: none;
 }
 
 .mc-readme-dialog {
   display: flex;
   flex-direction: column;
   width: min(760px, 100%);
-  max-height: min(82vh, 900px);
+  max-height: min(82dvh, 900px);
   overflow: hidden;
   border: 1px solid var(--mc-border);
   border-radius: 16px;
@@ -541,6 +542,9 @@
 .mc-readme-body {
   min-height: 100px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   padding: 20px 24px;
   color: var(--mc-text-secondary);
   font-family: var(--font-sans);
@@ -613,15 +617,22 @@
 .mc-readme-content table {
   width: 100%;
   border-collapse: collapse;
+  border: 1px solid rgba(148, 163, 184, 0.35);
   font-size: 0.9rem;
 }
 
 .mc-readme-content th,
 .mc-readme-content td {
   padding: 9px 11px;
-  border: 1px solid var(--mc-border-soft);
+  border: 1px solid rgba(148, 163, 184, 0.32);
   text-align: left;
   vertical-align: top;
+}
+
+.mc-readme-content th {
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--mc-text-primary);
+  font-weight: 700;
 }
 
 .mc-readme-footer {

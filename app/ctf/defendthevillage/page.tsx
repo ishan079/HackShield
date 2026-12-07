@@ -421,6 +421,8 @@ export default function MinecraftCTFPage() {
   const [readmeContent, setReadmeContent] = useState('')
   const [readmeStatus, setReadmeStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   const readmeTriggerRef = useRef<HTMLButtonElement>(null)
+  const readmeBodyRef = useRef<HTMLDivElement>(null)
+  const readmeTouchYRef = useRef<number | null>(null)
 
   const { ref: heroRef, inView: heroInView } = useInView({
     threshold: 0.05,
@@ -474,15 +476,31 @@ export default function MinecraftCTFPage() {
   useEffect(() => {
     if (!isReadmeOpen) return
 
-    const previousOverflow = document.body.style.overflow
+    const scrollY = window.scrollY || window.pageYOffset || 0
+    const previousHtmlOverflow = document.documentElement.style.overflow
+    const previousBodyOverflow = document.body.style.overflow
+    const previousBodyPosition = document.body.style.position
+    const previousBodyTop = document.body.style.top
+    const previousBodyWidth = document.body.style.width
+
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setIsReadmeOpen(false)
     }
+
+    document.documentElement.style.overflow = 'hidden'
     document.body.style.overflow = 'hidden'
+    document.body.style.position = 'fixed'
+    document.body.style.top = `-${scrollY}px`
+    document.body.style.width = '100%'
     document.addEventListener('keydown', closeOnEscape)
 
     return () => {
-      document.body.style.overflow = previousOverflow
+      document.documentElement.style.overflow = previousHtmlOverflow
+      document.body.style.overflow = previousBodyOverflow
+      document.body.style.position = previousBodyPosition
+      document.body.style.top = previousBodyTop
+      document.body.style.width = previousBodyWidth
+      window.scrollTo({ top: scrollY, behavior: 'auto' })
       document.removeEventListener('keydown', closeOnEscape)
       readmeTriggerRef.current?.focus()
     }
@@ -1303,6 +1321,26 @@ export default function MinecraftCTFPage() {
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) setIsReadmeOpen(false)
           }}
+          onWheel={(event) => {
+            const body = readmeBodyRef.current
+            if (!body || body.contains(event.target as Node)) return
+            body.scrollTop += event.deltaY
+          }}
+          onTouchStart={(event) => {
+            readmeTouchYRef.current = event.touches[0]?.clientY ?? null
+          }}
+          onTouchMove={(event) => {
+            const body = readmeBodyRef.current
+            const currentY = event.touches[0]?.clientY
+            if (!body || currentY === undefined || readmeTouchYRef.current === null) return
+            if (body.contains(event.target as Node)) return
+            const deltaY = readmeTouchYRef.current - currentY
+            readmeTouchYRef.current = currentY
+            body.scrollTop += deltaY
+          }}
+          onTouchEnd={() => {
+            readmeTouchYRef.current = null
+          }}
         >
           <section
             className="mc-readme-dialog"
@@ -1343,7 +1381,7 @@ export default function MinecraftCTFPage() {
                 ×
               </button>
             </header>
-            <div className="mc-readme-body" aria-live="polite">
+            <div ref={readmeBodyRef} className="mc-readme-body" aria-live="polite">
               {readmeStatus === 'loading' && <p>Loading participant guide…</p>}
               {readmeStatus === 'error' && (
                 <p role="alert">
