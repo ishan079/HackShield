@@ -23,9 +23,12 @@ const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1]
 function detectPerformanceTier(): PerfTier {
   if (typeof window === 'undefined') return 'high'
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }
-  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || nav.connection?.saveData ||
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
+    window.matchMedia?.('(pointer: coarse)').matches ||
+    window.innerWidth < 768 ||
+    nav.connection?.saveData ||
     (typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 4) ||
-    (typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 4) ? 'low' : 'high'
+    (typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 6) ? 'low' : 'high'
 }
 
 function fieldError(field: Field, form: Form): string | undefined {

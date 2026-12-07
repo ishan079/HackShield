@@ -1392,3 +1392,22 @@ p,
     animation: none !important;
   }
 }
+
+@media (max-width: 768px) {
+  .hs-orb-1,
+  .hs-orb-2 {
+    animation: none !important;
+    will-change: auto !important;
+  }
+
+  .hs-orb-3,
+  .hs-orb-4 {
+    display: none !important;
+  }
+
+  .hs-glass-card,
+  .hs-sponsors-section-box {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}

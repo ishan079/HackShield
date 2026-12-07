@@ -1660,3 +1660,29 @@
     font-size: 1.35rem;
   }
 }
+
+@media (max-width: 768px) {
+  .mc-portal-aura,
+  .mc-particle {
+    animation: none !important;
+    will-change: auto !important;
+  }
+
+  .mc-hero-strip,
+  .mc-panel,
+  .mc-step-card,
+  .mc-discipline-card,
+  .mc-info-card,
+  .mc-about-card,
+  .mc-auth-card {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  #timeline,
+  #categories,
+  #about-hackshield {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 360px;
+  }
+}

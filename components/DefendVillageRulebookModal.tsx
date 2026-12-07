@@ -50,18 +50,26 @@ export default function DefendVillageRulebookModal({
         if (cancelled) return
         setPageCount(pdf.numPages)
 
+        const isMobile = window.innerWidth < 768
+        const scale = isMobile ? 1.25 : 1.7
+        const quality = isMobile ? 0.85 : 0.92
+
         for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
           const page = await pdf.getPage(pageNumber)
           if (cancelled) return
-          const viewport = page.getViewport({ scale: 1.7 })
+          const viewport = page.getViewport({ scale })
           const canvas = document.createElement('canvas')
           const context = canvas.getContext('2d', { alpha: false })
           if (!context) throw new Error('Canvas is unavailable')
           canvas.width = Math.ceil(viewport.width)
           canvas.height = Math.ceil(viewport.height)
           await page.render({ canvas, canvasContext: context, viewport }).promise
+          const dataUrl = canvas.toDataURL('image/jpeg', quality)
+          canvas.width = 0
+          canvas.height = 0
+          ;(page as { cleanup?: () => void }).cleanup?.()
           if (cancelled) return
-          setRenderedPages((current) => [...current, canvas.toDataURL('image/jpeg', 0.92)])
+          setRenderedPages((current) => [...current, dataUrl])
         }
       } catch (error) {
         if (!cancelled) {

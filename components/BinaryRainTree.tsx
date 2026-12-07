@@ -227,11 +227,18 @@ export default function BinaryRainTree() {
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
+    const isMobileOrReduced =
+      window.innerWidth < 768 ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (isMobileOrReduced) {
+      return
+    }
+
     let viewWidth = window.innerWidth
     let viewHeight = window.innerHeight
 
     const handleResize = () => {
-      const dpr = window.devicePixelRatio || 1
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       viewWidth = window.innerWidth
       viewHeight = window.innerHeight
       canvas.width = viewWidth * dpr
@@ -263,6 +270,10 @@ export default function BinaryRainTree() {
 
     // Animation Loop
     const draw = (timestamp: number) => {
+      if (document.hidden) {
+        animFrameRef.current = 0
+        return
+      }
       ctx.clearRect(0, 0, viewWidth, viewHeight)
 
       const scrollY = window.scrollY || window.pageYOffset || 0
@@ -454,12 +465,20 @@ export default function BinaryRainTree() {
       animFrameRef.current = requestAnimationFrame(draw)
     }
 
+    const handleVisibilityChange = () => {
+      if (!document.hidden && !animFrameRef.current) {
+        animFrameRef.current = requestAnimationFrame(draw)
+      }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
     animFrameRef.current = requestAnimationFrame(draw)
 
     return () => {
       window.removeEventListener('resize', handleResize)
       window.removeEventListener('mousemove', handleMouseMove)
       document.removeEventListener('mouseleave', handleMouseLeave)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current)
     }
   }, [initParticles, theme])

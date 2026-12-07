@@ -1,7 +1,7 @@
 'use client'
 
 import FlagshipCredentialHelp from '@/components/FlagshipCredentialHelp'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { MotionConfig, motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
@@ -231,7 +231,7 @@ function detectPerformanceTier(): PerfTier {
     connection?: { saveData?: boolean }
   }
   const lowCores = typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 4
-  const lowMemory = typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 4
+  const lowMemory = typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 6
   const saveData = Boolean(nav.connection?.saveData)
 
   if (reducedMotion || saveData || lowCores || lowMemory || (coarsePointer && smallViewport)) {
@@ -368,6 +368,51 @@ function renderParticipantGuide(markdown: string): React.ReactNode[] {
   return blocks
 }
 
+const TARGET_DATE_MS = new Date('2026-12-12T17:00:00+05:30').getTime()
+
+function calculateTimeLeft() {
+  const difference = TARGET_DATE_MS - Date.now()
+  if (difference <= 0) {
+    return { days: 0, hours: 0, minutes: 0, seconds: 0 }
+  }
+  return {
+    days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+    hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+    minutes: Math.floor((difference / (1000 * 60)) % 60),
+    seconds: Math.floor((difference / 1000) % 60),
+  }
+}
+
+const CountdownTimer = memo(function CountdownTimer() {
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 })
+
+  useEffect(() => {
+    setTimeLeft(calculateTimeLeft())
+    const timer = setInterval(() => {
+      setTimeLeft(calculateTimeLeft())
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [])
+
+  return (
+    <div className="mc-countdown-grid">
+      {[
+        { label: 'DAYS', val: timeLeft.days },
+        { label: 'HOURS', val: timeLeft.hours },
+        { label: 'MINS', val: timeLeft.minutes },
+        { label: 'SECS', val: timeLeft.seconds },
+      ].map((unit) => (
+        <div key={unit.label} className="mc-countdown-cell">
+          <div className="mc-countdown-val">
+            {String(unit.val).padStart(2, '0')}
+          </div>
+          <span className="mc-countdown-label">{unit.label}</span>
+        </div>
+      ))}
+    </div>
+  )
+})
+
 export default function MinecraftCTFPage() {
   const [perfTier, setPerfTier] = useState<PerfTier>('high')
   const [canParallax, setCanParallax] = useState(false)
@@ -389,23 +434,6 @@ export default function MinecraftCTFPage() {
   const backdropX = useTransform(smoothX, [-0.5, 0.5], [9, -9])
   const backdropY = useTransform(smoothY, [-0.5, 0.5], [7, -7])
 
-  const targetDate = new Date('2026-12-12T17:00:00+05:30').getTime()
-
-  const calculateTimeLeft = () => {
-    const difference = targetDate - Date.now()
-    if (difference <= 0) {
-      return { days: 0, hours: 0, minutes: 0, seconds: 0 }
-    }
-    return {
-      days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-      hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-      minutes: Math.floor((difference / (1000 * 60)) % 60),
-      seconds: Math.floor((difference / 1000) % 60),
-    }
-  }
-
-  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 })
-
   useEffect(() => {
     window.scrollTo(0, 0)
     const detected = detectPerformanceTier()
@@ -413,12 +441,6 @@ export default function MinecraftCTFPage() {
 
     const finePointer = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
     setCanParallax(detected === 'high' && Boolean(finePointer))
-
-    setTimeLeft(calculateTimeLeft())
-    const timer = setInterval(() => {
-      setTimeLeft(calculateTimeLeft())
-    }, 1000)
-    return () => clearInterval(timer)
   }, [])
 
   const visibleEmbers = useMemo(
@@ -516,6 +538,8 @@ export default function MinecraftCTFPage() {
                   src="/minecraft-ctf-backdrop.jpg"
                   alt=""
                   className="mc-hero-image"
+                  decoding="async"
+                  fetchPriority="high"
                 />
               </div>
             </motion.div>
@@ -523,22 +547,24 @@ export default function MinecraftCTFPage() {
             <div className="mc-portal-aura" />
             <div className="mc-hero-vignette" />
 
-            <div className="mc-portal-particles">
-              {visibleEmbers.map((ember, idx) => (
-                <span
-                  key={idx}
-                  className="mc-particle"
-                  style={{
-                    left: ember.left,
-                    top: ember.top,
-                    width: `${ember.size}px`,
-                    height: `${ember.size}px`,
-                    animationDelay: ember.delay,
-                    animationDuration: ember.duration,
-                  }}
-                />
-              ))}
-            </div>
+            {heroInView && !isLowPerf && (
+              <div className="mc-portal-particles">
+                {visibleEmbers.map((ember, idx) => (
+                  <span
+                    key={idx}
+                    className="mc-particle"
+                    style={{
+                      left: ember.left,
+                      top: ember.top,
+                      width: `${ember.size}px`,
+                      height: `${ember.size}px`,
+                      animationDelay: ember.delay,
+                      animationDuration: ember.duration,
+                    }}
+                  />
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="mc-hero-inner">
@@ -729,21 +755,7 @@ export default function MinecraftCTFPage() {
                   Tournament Starts In
                 </div>
 
-                <div className="mc-countdown-grid">
-                  {[
-                    { label: 'DAYS', val: timeLeft.days },
-                    { label: 'HOURS', val: timeLeft.hours },
-                    { label: 'MINS', val: timeLeft.minutes },
-                    { label: 'SECS', val: timeLeft.seconds },
-                  ].map((unit) => (
-                    <div key={unit.label} className="mc-countdown-cell">
-                      <div className="mc-countdown-val">
-                        {String(unit.val).padStart(2, '0')}
-                      </div>
-                      <span className="mc-countdown-label">{unit.label}</span>
-                    </div>
-                  ))}
-                </div>
+                <CountdownTimer />
 
                 <Link
                   href="/ctf/defendthevillage/auth"

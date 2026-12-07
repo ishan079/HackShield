@@ -15,6 +15,9 @@ export default function MouseSpotlight() {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
+    const isFinePointer = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
+    if (!isFinePointer) return
+
     const handleMouseMove = (e: MouseEvent) => {
       mouseX.set(e.clientX)
       mouseY.set(e.clientY)
