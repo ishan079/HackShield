@@ -1126,6 +1126,10 @@ select.mini-ctf-registration-input {
   margin: 0 auto;
 }
 
+[data-theme="light"] .hs-sponsor-logo[src*="tdo.webp"] {
+  filter: invert(1);
+}
+
 /* ──────────────────────────────────────────────
    About Page Team Grid (3 Columns)
    ────────────────────────────────────────────── */

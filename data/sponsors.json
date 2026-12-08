@@ -1,5 +1,12 @@
 [
   {
+    "id": "tdo",
+    "name": "The Drop Organization",
+    "logo": "/sponsors/tdo.webp",
+    "tag": "current",
+    "websiteUrl": "https://tdotecheducation.com/"
+  },
+  {
     "id": "nextute",
     "name": "Nextute",
     "logo": "/sponsors/Nextute.svg",
