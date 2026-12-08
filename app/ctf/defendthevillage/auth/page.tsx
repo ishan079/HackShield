@@ -6,6 +6,10 @@ import Link from 'next/link'
 import { MotionConfig, motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, FileText, GraduationCap, Hash, LogIn, Mail, MessageSquare, User } from 'lucide-react'
 import DefendVillageRulebookModal from '@/components/DefendVillageRulebookModal'
+import MinecraftAdvancement, {
+  playMinecraftAdvancementSfx,
+  type AdvancementData,
+} from '@/components/MinecraftAdvancement'
 import { api } from '@/lib/api'
 import { MINI_CTF_SUBJECTS, type MiniCtfSubject } from '@/types/api'
 import '../minecraft-ctf.css'
@@ -52,6 +56,7 @@ export default function MinecraftCTFAuthPage() {
   const [hasViewedRulebook, setHasViewedRulebook] = useState(false)
   const [agreedToRulebook, setAgreedToRulebook] = useState(false)
   const [status, setStatus] = useState<{ kind: 'idle' | 'error' | 'success'; text: string }>({ kind: 'idle', text: '' })
+  const [advancement, setAdvancement] = useState<AdvancementData | null>(null)
 
   useEffect(() => { window.scrollTo(0, 0); setPerfTier(detectPerformanceTier()) }, [])
 
@@ -88,6 +93,12 @@ export default function MinecraftCTFAuthPage() {
         kind: 'success',
         text: `Registration complete for ${result.data.ctfdUsername}. The organizers will send your CTFd credentials to ${form.email.trim()} once your account is provisioned.`,
       })
+      setAdvancement({
+        id: `reg-${Date.now()}`,
+        title: 'Villager Enlisted',
+        subtitle: `Registered as ${result.data.ctfdUsername}.`,
+      })
+      playMinecraftAdvancementSfx()
       return
     }
 
@@ -124,7 +135,22 @@ export default function MinecraftCTFAuthPage() {
             <div className="mc-auth-field"><label className="mc-auth-label" htmlFor="mc-reg-email">Institute Email</label><div className="mc-auth-input-wrap"><span className="mc-auth-input-icon"><Mail size={16} /></span><input id="mc-reg-email" type="email" inputMode="email" autoComplete="email" maxLength={254} required placeholder="you@iitp.ac.in" {...inputProps('email')} /></div>{error('email')}</div>
             <div className="mc-auth-field"><label className="mc-auth-label" htmlFor="mc-reg-username">CTFd Username</label><div className="mc-auth-input-wrap"><span className="mc-auth-input-icon"><User size={16} /></span><input id="mc-reg-username" type="text" autoComplete="username" minLength={3} maxLength={64} required placeholder="Choose a unique username" {...inputProps('ctfdUsername')} /></div>{error('ctfdUsername')}</div>
             <div className="mc-auth-field"><label className="mc-auth-label" htmlFor="mc-reg-mobile">Mobile Number</label><div className="mc-auth-input-wrap"><span className="mc-auth-input-icon"><Hash size={16} /></span><input id="mc-reg-mobile" type="tel" inputMode="numeric" autoComplete="tel" maxLength={10} required placeholder="10-digit mobile number" {...inputProps('mobileNumber')} /></div>{error('mobileNumber')}</div>
-            <button type="button" className="mc-rulebook-button" onClick={() => { setHasViewedRulebook(true); setRulebookOpen(true) }}>
+            <button
+              type="button"
+              className="mc-rulebook-button"
+              onClick={() => {
+                if (!hasViewedRulebook) {
+                  setAdvancement({
+                    id: `rulebook-${Date.now()}`,
+                    title: 'Rulebook Scholar',
+                    subtitle: 'Reviewed the Defend The Village rules.',
+                  })
+                  playMinecraftAdvancementSfx()
+                }
+                setHasViewedRulebook(true)
+                setRulebookOpen(true)
+              }}
+            >
               <FileText size={17} aria-hidden="true" /><span>{hasViewedRulebook ? 'View Rulebook Again' : 'View Official Rulebook'}</span>
             </button>
             <label className={`mc-rulebook-declaration${hasViewedRulebook ? '' : ' disabled'}`}>
@@ -145,5 +171,6 @@ export default function MinecraftCTFAuthPage() {
       </div>
     </section>
     <DefendVillageRulebookModal isOpen={rulebookOpen} onClose={() => setRulebookOpen(false)} />
+    <MinecraftAdvancement advancement={advancement} onDismiss={() => setAdvancement(null)} />
   </main></MotionConfig>
 }

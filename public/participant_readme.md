@@ -8,11 +8,11 @@ settlement's records begin to change and the final Eclipse attack is
 announced, you and your team must investigate the evidence, understand the
 systems involved, and recover each challenge flag.
 
-## Where to participate
+# Where to participate
 
-Register at **https://hackshield.stciitphybrid.in** with required information and then sign in to join or create a team. Select a challenge from the CTFd board.
+Register at [site](https://hackshield.stciitphybrid.in/register) with required information and then sign in to join or create a team. Select a challenge from the CTFd board.
 
-## Board overview
+# Board overview
 
 The CTF is divided into five stages of the campaign:
 
@@ -31,9 +31,9 @@ and AI-security topics.
 Every flag is connected to the campaign's fictional story, but challenges
 are independent: you do not need to solve them in chapter or numerical order.
 
-## Challenge types
+# Challenge types
 
-### Static challenges
+## Static challenges
 
 Static challenges provide a downloadable file or archive through CTFd. It may
 be a PCAP, image, document, repository, ELF binary, disk artifact, or ZIP
@@ -43,20 +43,19 @@ Download the attachment, keep a local copy, and use your own analysis tools.
 Do not upload player artifacts to public sites or share them outside the
 event.
 
-### Live-service challenges
+## Live-service challenges
 
 Some challenges provide a web address or TCP host and port. They are running
 instances of an intentionally vulnerable service, but they are isolated from
 the CTF platform and from other teams.
 
 - Interact only with the address shown in the challenge.
-- Do not attempt to access CTFd infrastructure or the challenge host from
-  inside a service.
+- Do not attempt to access CTFd infrastructure or the challenge host from inside a service.
 - Do not scan unrelated ports or systems.
 - Do not attack the CTF platform, organiser infrastructure, or other teams.
 - Stop when you recover the designated challenge flag.
 
-## Recommended tools
+# Recommended tools
 
 The exact tool is not fixed. Common choices include:
 
@@ -75,7 +74,7 @@ You may use AI assistants, coding tools, and scripts unless the event rules
 state otherwise. The challenge should still require you to inspect evidence,
 choose an approach, test the result, and submit the real flag.
 
-## Submitting flags
+# Submitting flags
 
 Submit the complete flag exactly as shown by the challenge mechanism. If the
 platform or prompt gives a flag format, follow it carefully.
@@ -89,7 +88,7 @@ HS{example_flag_text}
 Do not share flags or full solutions with teams outside your own team.
 Hints should be used according to the CTFd hint and penalty rules.
 
-## Suggested approach
+# Suggested approach
 
 1. Read the full challenge description and identify the category and objective.
 2. Inspect all supplied files, links, or endpoints.
@@ -102,9 +101,10 @@ If a challenge is difficult, move to another category and return later. All
 challenges are available from the beginning, and completing any of them does
 not require earlier stages.
 
-## Rules and scope
+# Rules and scope
 
 - All these given rules will be enforced strictly even if not read by the participant.
+- All the teams, solo or more than one person, will be treated as one team in every scenario.
 - Only use techniques that solve the designated challenge.
 - Do not share organiser accounts, private keys, flags, or hidden solutions.
 - Do not modify challenge infrastructure or upload malicious tooling to live services.
@@ -115,7 +115,7 @@ not require earlier stages.
 
 Report service outages or unclear instructions through the organiser support channel listed in CTFd.
 
-## Story and learning goal
+# Story and learning goal
 
 The narrative connects investigation paths across Oorja-Gaon, but the story
 is optional flavour: understanding the fiction is not a substitute for

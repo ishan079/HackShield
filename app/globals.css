@@ -210,6 +210,14 @@ dt {
   color: var(--text-secondary);
 }
 
+p {
+  text-align: justify;
+  word-break: normal;
+  overflow-wrap: normal;
+  hyphens: none;
+  -webkit-hyphens: none;
+}
+
 input,
 textarea,
 select,

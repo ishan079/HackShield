@@ -1,6 +1,11 @@
 'use client'
 
 import FlagshipCredentialHelp from '@/components/FlagshipCredentialHelp'
+import DefendVillageCategories from '@/components/DefendVillageCategories'
+import MinecraftAdvancement, {
+  playMinecraftAdvancementSfx,
+  type AdvancementData,
+} from '@/components/MinecraftAdvancement'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { MotionConfig, motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
@@ -8,20 +13,14 @@ import { useInView } from 'react-intersection-observer'
 import {
   ArrowRight,
   ArrowUpRight,
-  Binary,
   BookOpen,
-  Bot,
   Calendar,
   CheckCircle2,
   Clock,
   Cpu,
-  Globe,
-  HelpCircle,
   Lock,
   LogIn,
   MessageSquare,
-  Radio,
-  Search,
   Shield,
   Sparkles,
   Terminal,
@@ -31,18 +30,6 @@ import {
 import './minecraft-ctf.css'
 
 type PerfTier = 'high' | 'low'
-type TrackFilter = 'all' | 'offensive' | 'defensive' | 'misc'
-
-interface DisciplineItem {
-  name: string
-  tag: string
-  track: Exclude<TrackFilter, 'all'>
-  accent: string
-  accentBg: string
-  desc: string
-  topics: string[]
-  icon: React.ReactNode
-}
 
 interface PrincipleItem {
   title: string
@@ -52,106 +39,6 @@ interface PrincipleItem {
   desc: string
   icon: React.ReactNode
 }
-
-const CTF_DISCIPLINES: DisciplineItem[] = [
-  {
-    name: 'Web Security',
-    tag: 'WEB',
-    track: 'offensive',
-    accent: '#34d399',
-    accentBg: 'rgba(52, 211, 153, 0.12)',
-    desc: 'Exploit web applications from authentication flaws to server-side request smuggling.',
-    topics: ['SQLi', 'SSRF', 'OAuth', 'JWT'],
-    icon: <Globe size={20} color="#34d399" />,
-  },
-  {
-    name: 'PWN',
-    tag: 'PWN',
-    track: 'offensive',
-    accent: '#fb7185',
-    accentBg: 'rgba(251, 113, 133, 0.12)',
-    desc: 'Binary exploitation and memory corruption challenges targeting compiled services.',
-    topics: ['Stack Overflow', 'ROP', 'Heap', 'Format String'],
-    icon: <Terminal size={20} color="#fb7185" />,
-  },
-  {
-    name: 'Reverse Engineering',
-    tag: 'REV',
-    track: 'offensive',
-    accent: '#fb923c',
-    accentBg: 'rgba(251, 146, 60, 0.12)',
-    desc: 'Dissect ELF/PE binaries, defeat anti-debugging checks, and recover hidden logic.',
-    topics: ['Ghidra', 'IDA Pro', 'x86/ARM', 'Unpacking'],
-    icon: <Binary size={20} color="#fb923c" />,
-  },
-  {
-    name: 'Cryptography',
-    tag: 'CRYPTO',
-    track: 'misc',
-    accent: '#c084fc',
-    accentBg: 'rgba(192, 132, 252, 0.14)',
-    desc: 'Analyze flawed cipher implementations, number theory shortcuts, and oracle leaks.',
-    topics: ['RSA', 'ECC', 'Padding Oracle', 'Block Ciphers'],
-    icon: <Lock size={20} color="#c084fc" />,
-  },
-  {
-    name: 'Digital Forensics & Steganography',
-    tag: 'FORENSICS',
-    track: 'defensive',
-    accent: '#38bdf8',
-    accentBg: 'rgba(56, 189, 248, 0.12)',
-    desc: 'Inspect captured memory, network traffic, and embedded artifacts to reconstruct events.',
-    topics: ['Volatility', 'PCAP', 'Disk Carving', 'Stego'],
-    icon: <Search size={20} color="#38bdf8" />,
-  },
-  {
-    name: 'OSINT & Recon',
-    tag: 'OSINT',
-    track: 'defensive',
-    accent: '#fbbf24',
-    accentBg: 'rgba(251, 191, 36, 0.12)',
-    desc: 'Open-source intelligence gathering, geolocation, and public footprint correlation.',
-    topics: ['Geolocation', 'Metadata', 'DNS', 'Footprinting'],
-    icon: <Radio size={20} color="#fbbf24" />,
-  },
-  {
-    name: 'AI Security',
-    tag: 'AI',
-    track: 'offensive',
-    accent: '#a78bfa',
-    accentBg: 'rgba(167, 139, 250, 0.14)',
-    desc: 'Security risks in modern AI applications, agent tool boundaries, and model behavior.',
-    topics: ['Prompt Injection', 'Guardrails', 'Extraction'],
-    icon: <Bot size={20} color="#a78bfa" />,
-  },
-  {
-    name: 'SOC & Defence',
-    tag: 'SOC',
-    track: 'defensive',
-    accent: '#60a5fa',
-    accentBg: 'rgba(96, 165, 250, 0.12)',
-    desc: 'Real-world defense, alert triage, and incident timeline reconstruction from telemetry.',
-    topics: ['SIEM Logs', 'Detection', 'Triage', 'Hardening'],
-    icon: <Shield size={20} color="#60a5fa" />,
-  },
-  {
-    name: 'Misc.',
-    tag: 'MISC',
-    track: 'misc',
-    accent: '#e879f9',
-    accentBg: 'rgba(232, 121, 249, 0.12)',
-    desc: 'Restricted shell escapes, scripting puzzles, and cross-domain problem solving.',
-    topics: ['Pyjail', 'Scripting', 'Protocols'],
-    icon: <HelpCircle size={20} color="#e879f9" />,
-  },
-]
-
-const TRACK_FILTERS: { id: TrackFilter; label: string }[] = [
-  { id: 'all', label: 'All (9)' },
-  { id: 'offensive', label: 'Offensive' },
-  { id: 'defensive', label: 'Defensive & Intel' },
-  { id: 'misc', label: 'Crypto & Misc' },
-]
 
 const EVENT_TIMELINE = [
   {
@@ -368,6 +255,34 @@ function renderParticipantGuide(markdown: string): React.ReactNode[] {
   return blocks
 }
 
+const HERO_SPLASH_MESSAGES = [
+  '40+ Challenges!',
+  'Enchanted with Zero-Days!',
+  'Creeper? Aw, pwn!',
+  'Craft your exploits!',
+  'Redstone-powered flags!',
+  'No creative mode allowed!',
+  'Defend the villagers!',
+  'Also try Wireshark!',
+  'Sudo make me a sandwich!',
+  'Zero-day approved!',
+  'No flags in robots.txt!',
+  'Cat the flag!',
+  'chmod 777 everything!',
+  'Brute-forcing obsidian!',
+  'Redstone-powered exploits!',
+  'May the packets be ever in your favor!',
+  'Check the source code!',
+  'flag: HS{random-string}',
+  '100% SQL-injected!',
+  'Now with 50% more buffer overflows!',
+  'Digging straight into /root!',
+  'Herobrine was banned for DDoSing!',
+  'Don\'t pwn at night!',
+  'Villager noises: *Hrmm*',
+  'Spawning in a reverse shell!',
+] as const
+
 const TARGET_DATE_MS = new Date('2026-12-12T17:00:00+05:30').getTime()
 
 function calculateTimeLeft() {
@@ -382,6 +297,8 @@ function calculateTimeLeft() {
     seconds: Math.floor((difference / 1000) % 60),
   }
 }
+
+const ODOMETER_DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as const
 
 const CountdownTimer = memo(function CountdownTimer() {
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 })
@@ -401,14 +318,31 @@ const CountdownTimer = memo(function CountdownTimer() {
         { label: 'HOURS', val: timeLeft.hours },
         { label: 'MINS', val: timeLeft.minutes },
         { label: 'SECS', val: timeLeft.seconds },
-      ].map((unit) => (
-        <div key={unit.label} className="mc-countdown-cell">
-          <div className="mc-countdown-val">
-            {String(unit.val).padStart(2, '0')}
+      ].map((unit, idx) => {
+        const padded = String(unit.val).padStart(2, '0')
+        return (
+          <div key={unit.label} className="mc-countdown-cell" data-slot={idx + 1}>
+            <span className="mc-countdown-val mc-sr-only">{padded}</span>
+            <div className="mc-odometer" aria-hidden="true">
+              {padded.split('').map((digit, dIdx) => (
+                <span key={dIdx} className="mc-odometer-digit">
+                  <span
+                    className="mc-odometer-reel"
+                    style={{ transform: `translate3d(0, -${Number(digit) * 10}%, 0)` }}
+                  >
+                    {ODOMETER_DIGITS.map((d) => (
+                      <span key={d} className="mc-odometer-num">
+                        {d}
+                      </span>
+                    ))}
+                  </span>
+                </span>
+              ))}
+            </div>
+            <span className="mc-countdown-label">{unit.label}</span>
           </div>
-          <span className="mc-countdown-label">{unit.label}</span>
-        </div>
-      ))}
+        )
+      })}
     </div>
   )
 })
@@ -416,10 +350,11 @@ const CountdownTimer = memo(function CountdownTimer() {
 export default function MinecraftCTFPage() {
   const [perfTier, setPerfTier] = useState<PerfTier>('high')
   const [canParallax, setCanParallax] = useState(false)
-  const [activeTrack, setActiveTrack] = useState<TrackFilter>('all')
   const [isReadmeOpen, setIsReadmeOpen] = useState(false)
   const [readmeContent, setReadmeContent] = useState('')
   const [readmeStatus, setReadmeStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
+  const [advancement, setAdvancement] = useState<AdvancementData | null>(null)
+  const [splashText, setSplashText] = useState<string | null>(null)
   const readmeTriggerRef = useRef<HTMLButtonElement>(null)
   const readmeBodyRef = useRef<HTMLDivElement>(null)
   const readmeTouchYRef = useRef<number | null>(null)
@@ -443,6 +378,7 @@ export default function MinecraftCTFPage() {
 
     const finePointer = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches
     setCanParallax(detected === 'high' && Boolean(finePointer))
+    setSplashText(HERO_SPLASH_MESSAGES[Math.floor(Math.random() * HERO_SPLASH_MESSAGES.length)])
   }, [])
 
   const visibleEmbers = useMemo(
@@ -450,17 +386,16 @@ export default function MinecraftCTFPage() {
     [perfTier]
   )
 
-  const filteredDisciplines = useMemo(
-    () =>
-      activeTrack === 'all'
-        ? CTF_DISCIPLINES
-        : CTF_DISCIPLINES.filter((item) => item.track === activeTrack),
-    [activeTrack]
-  )
-
   const openParticipantReadme = async () => {
     setIsReadmeOpen(true)
     if (readmeStatus !== 'idle') return
+
+    setAdvancement({
+      id: `readme-${Date.now()}`,
+      title: 'Rulebook Scholar',
+      subtitle: 'Opened the participant guide.',
+    })
+    playMinecraftAdvancementSfx()
 
     setReadmeStatus('loading')
     try {
@@ -565,7 +500,7 @@ export default function MinecraftCTFPage() {
             <div className="mc-portal-aura" />
             <div className="mc-hero-vignette" />
 
-            {heroInView && !isLowPerf && (
+            {heroInView && (
               <div className="mc-portal-particles">
                 {visibleEmbers.map((ember, idx) => (
                   <span
@@ -614,6 +549,16 @@ export default function MinecraftCTFPage() {
                   Village
                 </motion.span>
               </h1>
+              {splashText && (
+                <motion.div
+                  aria-hidden="true"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.48, delay: 0.22, ease: EASE_SOOTHING }}
+                >
+                  <span className="mc-hero-splash">{splashText}</span>
+                </motion.div>
+              )}
 
               <motion.p
                 className="mc-hero-copy"
@@ -739,6 +684,10 @@ export default function MinecraftCTFPage() {
                     color: 'var(--mc-text-secondary)',
                     margin: '0 0 24px',
                     maxWidth: '580px',
+                    textAlign: 'justify',
+                    wordBreak: 'normal',
+                    overflowWrap: 'normal',
+                    hyphens: 'none',
                   }}
                 >
                   Built from scratch by HackShield IIT Patna across web, binary
@@ -815,8 +764,6 @@ export default function MinecraftCTFPage() {
                   color: 'var(--mc-text-muted)',
                 }}
               >
-                From squad setup to final standings in four straightforward
-                stages.
               </p>
             </motion.div>
 
@@ -861,98 +808,12 @@ export default function MinecraftCTFPage() {
             </div>
           </section>
 
-          {/* Challenge Categories with Interactive Filter */}
-          <section
-            id="categories"
-            style={{ marginTop: '72px' }}
-            aria-labelledby="mc-categories-heading"
-          >
-            <motion.div
-              className="mc-section-head"
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.45, ease: EASE_SOOTHING }}
-            >
-              <div>
-                <div className="mc-kicker">Challenge Domains</div>
-                <h2 id="mc-categories-heading" className="mc-section-title">
-                  CTF Categories
-                </h2>
-              </div>
-            </motion.div>
-
-
-
-            <div className="mc-disciplines-grid">
-              {filteredDisciplines.map((item, idx) => (
-                <motion.article
-                  key={item.tag}
-                  className="mc-discipline-card"
-                  initial={{ opacity: 0, y: isLowPerf ? 8 : 14 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  {...cardFloatHandlers}
-                  viewport={{ once: true, amount: 0.12 }}
-                  transition={{
-                    duration: 0.4,
-                    delay: isLowPerf ? 0 : Math.min(idx * 0.03, 0.2),
-                    ease: EASE_SOOTHING,
-                  }}
-                >
-                  <div>
-                    <div className="mc-discipline-head">
-                      <div
-                        className="mc-discipline-icon"
-                        style={{ background: item.accentBg }}
-                      >
-                        {item.icon}
-                      </div>
-                      <span
-                        className="mc-discipline-tag"
-                        style={{
-                          color: item.accent,
-                          background: item.accentBg,
-                          border: `1px solid ${item.accent}3d`,
-                        }}
-                      >
-                        {item.tag}
-                      </span>
-                    </div>
-
-                    <h3
-                      className="mc-minecraft-subhead"
-                      style={{
-                        fontSize: '1.14rem',
-                        color: 'var(--mc-text-primary)',
-                        margin: '0 0 8px',
-                      }}
-                    >
-                      {item.name}
-                    </h3>
-
-                    <p
-                      style={{
-                        fontSize: '0.9rem',
-                        lineHeight: 1.62,
-                        color: 'var(--mc-text-muted)',
-                        margin: 0,
-                      }}
-                    >
-                      {item.desc}
-                    </p>
-                  </div>
-
-                  <div className="mc-topic-row">
-                    {item.topics.map((topic) => (
-                      <span key={topic} className="mc-topic-chip">
-                        {topic}
-                      </span>
-                    ))}
-                  </div>
-                </motion.article>
-              ))}
-            </div>
-          </section>
+          {/* Challenge Categories */}
+          <DefendVillageCategories
+            isLowPerf={isLowPerf}
+            ease={EASE_SOOTHING}
+            cardFloatHandlers={cardFloatHandlers}
+          />
 
           {/* Rules, Benchmark & Preparation */}
           <section
@@ -960,7 +821,7 @@ export default function MinecraftCTFPage() {
             aria-label="Tournament Guidelines and Preparation"
           >
             <motion.div
-              className="mc-panel"
+              className="mc-panel mc-item-frame"
               style={{ padding: '28px' }}
               initial={{ opacity: 0, y: isLowPerf ? 10 : 16 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -1011,7 +872,7 @@ export default function MinecraftCTFPage() {
             </motion.div>
 
             <motion.div
-              className="mc-panel"
+              className="mc-panel mc-item-frame"
               style={{
                 padding: '28px',
                 display: 'flex',
@@ -1368,7 +1229,7 @@ export default function MinecraftCTFPage() {
           >
             <header className="mc-readme-header">
               <div>
-                <span className="mc-kicker">Participant guide · Optional</span>
+                <span className="mc-kicker">Participant guide</span>
                 <h2 id="mc-readme-title">Before You Enter the Village</h2>
               </div>
               <button
@@ -1406,6 +1267,7 @@ export default function MinecraftCTFPage() {
           </section>
         </div>
       )}
+      <MinecraftAdvancement advancement={advancement} onDismiss={() => setAdvancement(null)} />
     </MotionConfig>
   )
 }

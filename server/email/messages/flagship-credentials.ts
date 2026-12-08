@@ -1,4 +1,5 @@
 const CTFD_LOGIN_URL = 'https://hackshield.stciitphybrid.in/ctf/defendthevillage/login'
+const DISCORD_INVITE = 'https://hackshield.stciitphybrid.in/ctf/defendthevillage/discord'
 
 function escapeHtml(value: string): string {
   return value
@@ -43,12 +44,14 @@ export function buildFlagshipCredentialsEmail(
     `Username: ${input.ctfdUsername}`,
     `Password: ${input.password}`,
     '',
-    'Please keep this email for your records. Your password is temporary: CTFd will ask you to change it after you log in.',
+    'Please keep this email for your records.',
+    `Your password is temporary: CTFd will ask you to change it after you log in.`,
     `Log in at: ${CTFD_LOGIN_URL}`,
     '',
     'Team formation updates will be shared closer to the event.',
+    `Join our Discord for updates, doubts and discussion: ${DISCORD_INVITE}`,
     '',
-    '— HackShield, IIT Patna',
+    '— Team HackShield, IIT Patna',
   ].join('\n')
 
   const html = `<!doctype html>

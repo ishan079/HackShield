@@ -5,8 +5,13 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Sun, Moon } from 'lucide-react'
+import { Sun, Moon, Volume2, VolumeX } from 'lucide-react'
 import { useTheme } from '@/context/ThemeContext'
+import {
+  isSfxEnabled,
+  playMinecraftAdvancementSfx,
+  setSfxEnabled,
+} from '@/components/MinecraftAdvancement'
 import {
   BUTTON_TAP,
   DURATIONS,
@@ -53,7 +58,15 @@ export default function Navbar() {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [themeKnobStretched, setThemeKnobStretched] = useState(false)
+  const [sfxEnabled, setSfxEnabledState] = useState(true)
   const pathname = usePathname()
+  const isDefendVillagePage =
+    pathname === '/ctf/defendthevillage' ||
+    Boolean(pathname?.startsWith('/ctf/defendthevillage/'))
+
+  useEffect(() => {
+    setSfxEnabledState(isSfxEnabled())
+  }, [])
 
   const handleThemeToggle = () => {
     setThemeKnobStretched(true)
@@ -503,6 +516,54 @@ export default function Navbar() {
                   </AnimatePresence>
                 </motion.div>
               </motion.button>
+
+              {isDefendVillagePage && (
+                <motion.button
+                  type="button"
+                  onClick={() => {
+                    const next = !sfxEnabled
+                    setSfxEnabledState(next)
+                    setSfxEnabled(next)
+                    if (next) playMinecraftAdvancementSfx()
+                  }}
+                  whileTap={BUTTON_TAP}
+                  aria-label={sfxEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+                  aria-pressed={sfxEnabled}
+                  title={sfxEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+                  className="hs-hit-slop"
+                  style={{
+                    width: '34px',
+                    height: '34px',
+                    borderRadius: '50%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    background: isDark
+                      ? scrolled
+                        ? 'rgba(255, 255, 255, 0.08)'
+                        : 'rgba(255, 255, 255, 0.05)'
+                      : scrolled
+                      ? 'rgba(255, 255, 255, 0.75)'
+                      : 'rgba(0, 0, 0, 0.04)',
+                    border: isDark
+                      ? '1px solid rgba(255, 255, 255, 0.14)'
+                      : '1px solid rgba(0, 0, 0, 0.08)',
+                    boxShadow: isDark
+                      ? 'inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 8px rgba(0, 0, 0, 0.25)'
+                      : 'inset 0 1px 1px rgba(255, 255, 255, 1), 0 2px 6px rgba(0, 0, 0, 0.04)',
+                    backdropFilter: 'blur(16px)',
+                    WebkitBackdropFilter: 'blur(16px)',
+                    color: sfxEnabled ? 'var(--text-primary)' : 'var(--text-muted)',
+                    cursor: 'pointer',
+                    transition:
+                      'border-color 0.2s ease, color 0.2s ease, background-color 0.3s ease',
+                    flexShrink: 0,
+                    padding: 0,
+                  }}
+                >
+                  {sfxEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+                </motion.button>
+              )}
 
               <a
                 href="https://chat.whatsapp.com/Kk4EPaNeHkp8oNQZ8O0ZR7"
