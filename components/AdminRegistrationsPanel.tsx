@@ -257,6 +257,7 @@ export default function AdminRegistrationsPanel({
         setAuthError(json?.error?.message ?? 'Authentication failed.')
         return
       }
+      setUsernameInput('')
       setPasswordInput('')
       setUser(json.data.user as AuthenticatedAdminUser)
     } catch {
@@ -271,6 +272,8 @@ export default function AdminRegistrationsPanel({
       await fetch('/api/v1/admin/auth', { method: 'DELETE' })
     } finally {
       setUser(null)
+      setUsernameInput('')
+      setPasswordInput('')
       setData(null)
       setAdminUsers([])
       setShowPasswordModal(false)
@@ -656,7 +659,6 @@ export default function AdminRegistrationsPanel({
                     className="hs-admin-input"
                     value={usernameInput}
                     onChange={(e) => setUsernameInput(e.target.value)}
-                    placeholder="aayushrambo8@gmail.com"
                     autoComplete="username"
                     required
                   />
