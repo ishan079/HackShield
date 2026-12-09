@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
   const origin = siteUrl()
 
   return {
-    rules: { userAgent: '*', allow: '/' },
+    rules: { userAgent: '*', allow: '/', disallow: ['/admin', '/api/v1/admin'] },
     sitemap: `${origin}/sitemap.xml`,
   }
 }

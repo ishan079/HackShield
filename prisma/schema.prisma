@@ -180,3 +180,15 @@ model PwnCollegeSyncLock {
 
   @@map("pwn_college_sync_locks")
 }
+
+model AdminUser {
+  id                 String   @id @default(uuid()) @db.Uuid
+  username           String
+  usernameNormalized String   @unique @map("username_normalized")
+  passwordHash       String   @map("password_hash")
+  role               String   @default("ADMIN")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  @@map("admin_users")
+}
