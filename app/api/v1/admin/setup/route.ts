@@ -9,12 +9,15 @@ import {
   createAdminSessionCookieValue,
   getAdminSessionSecret,
   hashAdminPassword,
+  isBootstrapAdminUsername,
+  normalizeAdminUsername,
 } from '@/server/security/admin-auth'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 const setupSchema = z.object({
+  username: z.string().trim().min(1).max(120).optional(),
   password: z.string().min(8, 'Password must be at least 8 characters.').max(128),
 })
 
@@ -33,21 +36,45 @@ export async function POST(request: Request): Promise<Response> {
 
   try {
     const prisma = getPrisma()
-    const existingOwner = await prisma.adminUser.findFirst({
-      where: { role: 'OWNER' },
-      select: { id: true },
-    })
-    if (existingOwner) {
+    const targetUsername = parsed.data.username
+      ? normalizeAdminUsername(parsed.data.username)
+      : OWNER_USERNAME
+
+    if (!isBootstrapAdminUsername(targetUsername)) {
       return NextResponse.json(
-        failure('ALREADY_CONFIGURED', 'Owner account is already set up. Please sign in.'),
-        { status: 409 }
+        failure('FORBIDDEN', 'This username is not eligible for first-time setup.'),
+        { status: 403 }
       )
+    }
+
+    if (!parsed.data.username) {
+      const existingOwner = await prisma.adminUser.findFirst({
+        where: { role: 'OWNER' },
+        select: { id: true },
+      })
+      if (existingOwner) {
+        return NextResponse.json(
+          failure('ALREADY_CONFIGURED', 'Owner account is already set up. Please sign in.'),
+          { status: 409 }
+        )
+      }
+    } else {
+      const existingUser = await prisma.adminUser.findUnique({
+        where: { usernameNormalized: targetUsername },
+        select: { id: true },
+      })
+      if (existingUser) {
+        return NextResponse.json(
+          failure('ALREADY_CONFIGURED', 'Account is already set up. Please sign in.'),
+          { status: 409 }
+        )
+      }
     }
 
     const owner = await prisma.adminUser.create({
       data: {
-        username: OWNER_USERNAME,
-        usernameNormalized: OWNER_USERNAME,
+        username: targetUsername,
+        usernameNormalized: targetUsername,
         passwordHash: hashAdminPassword(parsed.data.password),
         role: 'OWNER',
       },

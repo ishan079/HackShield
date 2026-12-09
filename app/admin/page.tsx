@@ -4,6 +4,7 @@ import AdminRegistrationsPanel from '@/components/AdminRegistrationsPanel'
 import {
   ADMIN_SESSION_COOKIE,
   getAuthenticatedAdminFromCookieValue,
+  getPendingBootstrapUsernames,
   hasOwnerAccount,
 } from '@/server/security/admin-auth'
 
@@ -20,10 +21,17 @@ export const metadata: Metadata = {
 export default async function AdminPage() {
   const cookieStore = await cookies()
   const sessionCookie = cookieStore.get(ADMIN_SESSION_COOKIE)?.value
-  const [hasOwner, user] = await Promise.all([
+  const [hasOwner, user, pendingSetupUsernames] = await Promise.all([
     hasOwnerAccount(),
     getAuthenticatedAdminFromCookieValue(sessionCookie),
+    getPendingBootstrapUsernames(),
   ])
 
-  return <AdminRegistrationsPanel initialHasOwner={hasOwner} initialUser={user} />
+  return (
+    <AdminRegistrationsPanel
+      initialHasOwner={hasOwner}
+      initialUser={user}
+      initialPendingSetupUsernames={pendingSetupUsernames}
+    />
+  )
 }

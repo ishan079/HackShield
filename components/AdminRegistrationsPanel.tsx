@@ -32,6 +32,7 @@ import '@/app/admin/admin.css'
 interface AdminRegistrationsPanelProps {
   initialHasOwner: boolean
   initialUser: AuthenticatedAdminUser | null
+  initialPendingSetupUsernames?: string[]
 }
 
 interface AdminUserRow {
@@ -117,8 +118,11 @@ function CopyButton({ value, label }: { value: string; label?: string }) {
 export default function AdminRegistrationsPanel({
   initialHasOwner,
   initialUser,
+  initialPendingSetupUsernames = [],
 }: AdminRegistrationsPanelProps) {
   const [hasOwner, setHasOwner] = useState(initialHasOwner)
+  const [pendingSetupUsernames, setPendingSetupUsernames] = useState<string[]>(initialPendingSetupUsernames)
+  const [setupUsername, setSetupUsername] = useState<string | null>(null)
   const [user, setUser] = useState<AuthenticatedAdminUser | null>(initialUser)
   const [usernameInput, setUsernameInput] = useState('')
   const [passwordInput, setPasswordInput] = useState('')
@@ -219,18 +223,29 @@ export default function AdminRegistrationsPanel({
     }
 
     setAuthLoading(true)
+    const targetUsername = setupUsername ?? 'aayushrambo8@gmail.com'
     try {
       const response = await fetch('/api/v1/admin/setup', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: passwordInput }),
+        body: JSON.stringify({
+          ...(setupUsername ? { username: setupUsername } : {}),
+          password: passwordInput,
+        }),
       })
       const json = await response.json().catch(() => null)
       if (!response.ok || !json?.success) {
         setAuthError(json?.error?.message ?? 'Owner setup failed.')
-        if (response.status === 409) setHasOwner(true)
+        if (response.status === 409) {
+          setHasOwner(true)
+          setPendingSetupUsernames((prev) => prev.filter((name) => name !== targetUsername))
+          setSetupUsername(null)
+        }
         return
       }
+      setPendingSetupUsernames((prev) => prev.filter((name) => name !== targetUsername))
+      setSetupUsername(null)
+      setUsernameInput('')
       setPasswordInput('')
       setSetupConfirmPassword('')
       setHasOwner(true)
@@ -242,9 +257,19 @@ export default function AdminRegistrationsPanel({
     }
   }
 
+  const normalizedLoginUsername = usernameInput.trim().toLowerCase()
+  const isPendingSetupLogin = pendingSetupUsernames.includes(normalizedLoginUsername)
+
   const handleLogin = async (event: FormEvent) => {
     event.preventDefault()
     setAuthError(null)
+    if (isPendingSetupLogin) {
+      setSetupUsername(normalizedLoginUsername)
+      setPasswordInput('')
+      setSetupConfirmPassword('')
+      return
+    }
+
     setAuthLoading(true)
     try {
       const response = await fetch('/api/v1/admin/auth', {
@@ -254,6 +279,12 @@ export default function AdminRegistrationsPanel({
       })
       const json = await response.json().catch(() => null)
       if (!response.ok || !json?.success) {
+        if (json?.error?.code === 'PASSWORD_SETUP_REQUIRED') {
+          setSetupUsername(normalizedLoginUsername)
+          setPasswordInput('')
+          setSetupConfirmPassword('')
+          return
+        }
         setAuthError(json?.error?.message ?? 'Authentication failed.')
         return
       }
@@ -459,7 +490,8 @@ export default function AdminRegistrationsPanel({
     }
   }
 
-  if (!hasOwner && !user) {
+  if ((!hasOwner || setupUsername) && !user) {
+    const activeSetupUsername = setupUsername ?? 'aayushrambo8@gmail.com'
     return (
       <main id="main-content" className="hs-admin-shell">
         <section style={{ width: 'min(460px, 100%)', margin: '40px auto 0' }}>
@@ -489,7 +521,7 @@ export default function AdminRegistrationsPanel({
             </h1>
             <p style={{ color: 'var(--text-secondary)', marginTop: '8px', fontSize: '0.92rem', opacity: 0.85 }}>
               Create your password for{' '}
-              <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent)' }}>aayushrambo8@gmail.com</code>.
+              <code style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent)' }}>{activeSetupUsername}</code>.
               It will be saved in the database.
             </p>
 
@@ -505,7 +537,7 @@ export default function AdminRegistrationsPanel({
                   type="text"
                   className="hs-admin-input"
                   style={{ paddingLeft: '12px', paddingRight: '12px', opacity: 0.75 }}
-                  value="aayushrambo8@gmail.com"
+                  value={activeSetupUsername}
                   readOnly
                 />
               </label>
@@ -598,6 +630,22 @@ export default function AdminRegistrationsPanel({
                 <ShieldCheck size={17} />
                 {authLoading ? 'Creating Account...' : 'Create Owner Account & Sign In'}
               </button>
+
+              {setupUsername && (
+                <button
+                  type="button"
+                  className="hs-admin-btn"
+                  onClick={() => {
+                    setSetupUsername(null)
+                    setPasswordInput('')
+                    setSetupConfirmPassword('')
+                    setAuthError(null)
+                  }}
+                  style={{ width: '100%', minHeight: '40px' }}
+                >
+                  Back to Sign In
+                </button>
+              )}
             </form>
           </div>
         </section>
@@ -663,6 +711,11 @@ export default function AdminRegistrationsPanel({
                     required
                   />
                 </div>
+                {isPendingSetupLogin && (
+                  <span style={{ fontSize: '0.8rem', color: 'var(--accent)' }}>
+                    First-time login for {normalizedLoginUsername} — continue to set your password.
+                  </span>
+                )}
               </label>
 
               <label style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -685,7 +738,7 @@ export default function AdminRegistrationsPanel({
                     onChange={(e) => setPasswordInput(e.target.value)}
                     placeholder="Enter password"
                     autoComplete="current-password"
-                    required
+                    required={!isPendingSetupLogin}
                   />
                   <button
                     type="button"
@@ -729,11 +782,15 @@ export default function AdminRegistrationsPanel({
               <button
                 type="submit"
                 className="hs-admin-btn hs-admin-btn-primary"
-                disabled={authLoading || !usernameInput.trim() || !passwordInput}
+                disabled={authLoading || !usernameInput.trim() || (!isPendingSetupLogin && !passwordInput)}
                 style={{ width: '100%', minHeight: '44px' }}
               >
                 <ShieldCheck size={17} />
-                {authLoading ? 'Signing in...' : 'Sign In'}
+                {authLoading
+                  ? 'Signing in...'
+                  : isPendingSetupLogin
+                    ? 'Continue to Set Password'
+                    : 'Sign In'}
               </button>
             </form>
           </div>

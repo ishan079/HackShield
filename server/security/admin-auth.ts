@@ -2,6 +2,7 @@ import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypt
 import { getPrisma } from '@/lib/prisma'
 
 export const OWNER_USERNAME = 'aayushrambo8@gmail.com'
+export const BOOTSTRAP_ADMIN_USERNAMES = ['aayushrambo8@gmail.com', 'aayushrambo8'] as const
 export const ADMIN_SESSION_COOKIE = 'hs_admin_session'
 export const ADMIN_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -42,6 +43,24 @@ export function getAdminSessionSecret(): string {
     process.env.POSTGRES_URL?.trim() ||
     'hackshield-local-dev-session-secret'
   )
+}
+
+export function isBootstrapAdminUsername(username: string): boolean {
+  const normalized = normalizeAdminUsername(username)
+  return (BOOTSTRAP_ADMIN_USERNAMES as readonly string[]).includes(normalized)
+}
+
+export async function getPendingBootstrapUsernames(): Promise<string[]> {
+  const existing = await getPrisma().adminUser.findMany({
+    where: {
+      usernameNormalized: {
+        in: [...BOOTSTRAP_ADMIN_USERNAMES],
+      },
+    },
+    select: { usernameNormalized: true },
+  })
+  const existingSet = new Set(existing.map((u) => u.usernameNormalized))
+  return BOOTSTRAP_ADMIN_USERNAMES.filter((name) => !existingSet.has(name))
 }
 
 export async function hasOwnerAccount(): Promise<boolean> {

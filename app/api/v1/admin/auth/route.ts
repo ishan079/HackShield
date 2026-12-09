@@ -10,7 +10,9 @@ import {
   createAdminSessionCookieValue,
   getAdminSessionSecret,
   getAuthenticatedAdminFromCookieValue,
+  getPendingBootstrapUsernames,
   hasOwnerAccount,
+  isBootstrapAdminUsername,
   normalizeAdminUsername,
   verifyAdminPassword,
 } from '@/server/security/admin-auth'
@@ -26,9 +28,10 @@ const loginSchema = z.object({
 export async function GET(): Promise<Response> {
   const cookieStore = await cookies()
   const sessionCookie = cookieStore.get(ADMIN_SESSION_COOKIE)?.value
-  const [hasOwner, user] = await Promise.all([
+  const [hasOwner, user, pendingSetupUsernames] = await Promise.all([
     hasOwnerAccount(),
     getAuthenticatedAdminFromCookieValue(sessionCookie),
+    getPendingBootstrapUsernames(),
   ])
 
   return NextResponse.json(
@@ -36,6 +39,7 @@ export async function GET(): Promise<Response> {
       hasOwner,
       authenticated: Boolean(user),
       user,
+      pendingSetupUsernames,
     })
   )
 }
@@ -74,7 +78,20 @@ export async function POST(request: Request): Promise<Response> {
       select: { id: true, username: true, passwordHash: true, role: true },
     })
 
-    if (!user || !verifyAdminPassword(password, user.passwordHash)) {
+    if (!user) {
+      if (isBootstrapAdminUsername(usernameNormalized)) {
+        return NextResponse.json(
+          failure(
+            'PASSWORD_SETUP_REQUIRED',
+            `First-time login for ${usernameNormalized}. Please set your password.`
+          ),
+          { status: 403 }
+        )
+      }
+      return NextResponse.json(failure('UNAUTHORIZED', 'Invalid username or password.'), { status: 401 })
+    }
+
+    if (!verifyAdminPassword(password, user.passwordHash)) {
       return NextResponse.json(failure('UNAUTHORIZED', 'Invalid username or password.'), { status: 401 })
     }
 

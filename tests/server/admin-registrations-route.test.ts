@@ -114,6 +114,49 @@ describe('admin setup, auth, password change, user management, and registrations
     expect(secondSetup.status).toBe(409)
   })
 
+  it('requires first-time password setup for aayushrambo8 and locks setup afterward', async () => {
+    const preSetupLogin = await loginPost(
+      new Request('http://localhost/api/v1/admin/auth', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': '10.0.0.2' },
+        body: JSON.stringify({ username: 'aayushrambo8', password: 'any-password' }),
+      })
+    )
+    expect(preSetupLogin.status).toBe(403)
+    const preBody = await preSetupLogin.json()
+    expect(preBody.error.code).toBe('PASSWORD_SETUP_REQUIRED')
+
+    const setupRes = await setupPost(
+      new Request('http://localhost/api/v1/admin/setup', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ username: 'aayushrambo8', password: 'aayush-password-123' }),
+      })
+    )
+    expect(setupRes.status).toBe(201)
+    const setupBody = await setupRes.json()
+    expect(setupBody.data.user.username).toBe('aayushrambo8')
+    expect(setupBody.data.user.role).toBe('OWNER')
+
+    const repeatSetup = await setupPost(
+      new Request('http://localhost/api/v1/admin/setup', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ username: 'aayushrambo8', password: 'hijack-password-123' }),
+      })
+    )
+    expect(repeatSetup.status).toBe(409)
+
+    const loginRes = await loginPost(
+      new Request('http://localhost/api/v1/admin/auth', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-forwarded-for': '10.0.0.2' },
+        body: JSON.stringify({ username: 'aayushrambo8', password: 'aayush-password-123' }),
+      })
+    )
+    expect(loginRes.status).toBe(200)
+  })
+
   it('logs in owner and syncs password changes to DB', async () => {
     await setupPost(
       new Request('http://localhost/api/v1/admin/setup', {
