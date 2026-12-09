@@ -67,6 +67,16 @@ function escapeCsvCell(value: string | number | null | undefined): string {
   return neutralized
 }
 
+function extractApiErrorMessage(json: unknown, fallback: string): string {
+  const err = (json as { error?: { message?: string; details?: { issue?: string }[] } } | null)?.error
+  if (!err) return fallback
+  if (Array.isArray(err.details) && err.details.length > 0) {
+    const issues = err.details.map((d) => d.issue).filter(Boolean).join(' ')
+    if (issues) return issues
+  }
+  return err.message || fallback
+}
+
 function ProvisionBadge({ state }: { state: AdminFlagshipRegistrationItem['provisioningState'] }) {
   if (state === 'emailed') {
     return <span className="hs-admin-badge hs-admin-badge-green">Emailed</span>
@@ -315,7 +325,10 @@ export default function AdminRegistrationsPanel({
       })
       const json = await response.json().catch(() => null)
       if (!response.ok || !json?.success) {
-        setCreateUserStatus({ type: 'error', message: json?.error?.message ?? 'Could not add admin user.' })
+        setCreateUserStatus({
+          type: 'error',
+          message: extractApiErrorMessage(json, 'Could not add admin user.'),
+        })
         return
       }
       setNewAdminUsername('')
@@ -980,7 +993,8 @@ export default function AdminRegistrationsPanel({
                       style={{ paddingLeft: '12px', paddingRight: '12px' }}
                       value={newAdminUsername}
                       onChange={(e) => setNewAdminUsername(e.target.value)}
-                      placeholder="Username or email"
+                      placeholder="Username (any handle or email)"
+                      minLength={2}
                       required
                     />
                     <input
@@ -989,7 +1003,8 @@ export default function AdminRegistrationsPanel({
                       style={{ paddingLeft: '12px', paddingRight: '12px' }}
                       value={newAdminPassword}
                       onChange={(e) => setNewAdminPassword(e.target.value)}
-                      placeholder="Initial password (min 8 chars)"
+                      placeholder="Initial password (min 6 chars)"
+                      minLength={6}
                       required
                     />
                   </div>

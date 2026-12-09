@@ -12,8 +12,8 @@ export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 const createAdminUserSchema = z.object({
-  username: z.string().trim().min(3, 'Username must be at least 3 characters.').max(120),
-  password: z.string().min(8, 'Password must be at least 8 characters.').max(128),
+  username: z.string().trim().min(2, 'Username must be at least 2 characters.').max(120),
+  password: z.string().min(6, 'Password must be at least 6 characters.').max(128),
 })
 
 export async function GET(request: Request): Promise<Response> {
