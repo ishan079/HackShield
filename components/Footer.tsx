@@ -66,7 +66,7 @@ const quickLinks: NavLinkItem[] = [
 
 const communityLinks = [
     {label: 'WhatsApp Community', href: 'https://chat.whatsapp.com/Kk4EPaNeHkp8oNQZ8O0ZR7', Icon: WhatsAppIcon},
-    {label: 'Discord', href: 'https://discord.gg', Icon: DiscordIcon},
+    {label: 'Discord', href: '/discord', Icon: DiscordIcon},
     {label: 'LinkedIn', href: 'https://www.linkedin.com/company/stc-iitp-hybrid-programs/', Icon: LinkedinIcon},
 ]
 

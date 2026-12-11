@@ -1164,7 +1164,7 @@ export default function MinecraftCTFPage() {
                 <ArrowUpRight size={15} aria-hidden="true" />
               </a>
               <a
-                href="https://chat.whatsapp.com/Kk4EPaNeHkp8oNQZ8O0ZR7"
+                href="/ctf/defendthevillage/whatsapp"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mc-btn-secondary"

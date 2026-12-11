@@ -45,7 +45,7 @@ describe('mailer and credentials message builder', () => {
     })
   })
 
-  it('escapes HTML values in the generated email body and includes username and password', () => {
+  it('escapes credentials and includes login and invite links in both email formats', () => {
     const email = buildFlagshipCredentialsEmail({
       fullName: 'Aayush <Admin>',
       ctfdUsername: 'aayush.01',
@@ -58,6 +58,18 @@ describe('mailer and credentials message builder', () => {
     expect(email.html).toContain('A7!k9*Zm')
     expect(email.text).toContain('Username: aayush.01')
     expect(email.text).toContain('Password: A7!k9*Zm')
+
+    const links = [
+      ['https://hackshield.stciitphybrid.in/ctf/defendthevillage/login', 'Open HackShield CTFd'],
+      ['https://hackshield.stciitphybrid.in/discord', 'Join Discord'],
+      ['https://hackshield.stciitphybrid.in/ctf/defendthevillage/whatsapp', 'Join WhatsApp'],
+    ]
+    const buttons = Array.from(email.html.matchAll(/<a href="([^"]+)" style="([^"]+)">([^<]+)<\/a>/g))
+    expect(buttons.map(([, url, , label]) => [url, label])).toEqual(links)
+    expect(new Set(buttons.map(([, , style]) => style)).size).toBe(1)
+    for (const [url] of links) {
+      expect(email.text).toContain(url)
+    }
   })
 
   it('posts the built message via sendEmail and surfaces delivery errors cleanly', async () => {

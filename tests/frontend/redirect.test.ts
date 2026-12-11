@@ -7,8 +7,8 @@ import nextConfig from '@/next.config.mjs'
 
 import RegisterPage from '@/app/register/page'
 
-describe('Registration routing', () => {
-  it('redirects retired registration links before their pages render', async () => {
+describe('Site redirects', () => {
+  it('redirects registration and invite links before pages render', async () => {
     const config = nextConfig('phase-production-build')
     expect(config.redirects).toBeDefined()
 
@@ -29,6 +29,16 @@ describe('Registration routing', () => {
       {
         source: '/register',
         destination: 'https://hackshield.stciitphybrid.in/ctf/defendthevillage/auth',
+        permanent: false,
+      },
+      {
+        source: '/discord',
+        destination: 'https://discord.gg/UuKzmhJ2s',
+        permanent: false,
+      },
+      {
+        source: '/ctf/defendthevillage/whatsapp',
+        destination: 'https://chat.whatsapp.com/C3hXmT45qch1U9zGO223t0?mode=gi_t',
         permanent: false,
       },
     ])

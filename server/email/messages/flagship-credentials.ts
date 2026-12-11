@@ -1,5 +1,7 @@
 const CTFD_LOGIN_URL = 'https://hackshield.stciitphybrid.in/ctf/defendthevillage/login'
-const DISCORD_INVITE = 'https://hackshield.stciitphybrid.in/ctf/defendthevillage/discord'
+const DISCORD_INVITE_URL = 'https://hackshield.stciitphybrid.in/discord'
+const WHATSAPP_INVITE_URL = 'https://hackshield.stciitphybrid.in/ctf/defendthevillage/whatsapp'
+const EMAIL_BUTTON_STYLE = 'display:inline-block;background:#0ea5e9;border-radius:8px;padding:10px 14px;color:#ffffff;font-size:13px;font-weight:700;text-decoration:none;'
 
 function escapeHtml(value: string): string {
   return value
@@ -48,8 +50,9 @@ export function buildFlagshipCredentialsEmail(
     `Your password is temporary: CTFd will ask you to change it after you log in.`,
     `Log in at: ${CTFD_LOGIN_URL}`,
     '',
+    `Join our official Discord debug channel at: ${DISCORD_INVITE_URL}`,
+    `Make sure to join our official WhatsApp group for further updates: ${WHATSAPP_INVITE_URL}`,
     'Team formation updates will be shared closer to the event.',
-    `Join our Discord for updates, doubts and discussion: ${DISCORD_INVITE}`,
     '',
     '— Team HackShield, IIT Patna',
   ].join('\n')
@@ -99,7 +102,13 @@ export function buildFlagshipCredentialsEmail(
                   Please save this email for your records. This is a temporary password: CTFd will ask you to change it after you log in.
                 </p>
                 <p style="margin:0 0 18px;">
-                  <a href="${CTFD_LOGIN_URL}" style="display:inline-block;background:#0ea5e9;border-radius:8px;padding:10px 14px;color:#ffffff;font-size:13px;font-weight:700;text-decoration:none;">Open HackShield CTFd</a>
+                  <a href="${CTFD_LOGIN_URL}" style="${EMAIL_BUTTON_STYLE}">Open HackShield CTFd</a>
+                </p>
+                <p style="margin:0 0 12px;">
+                  <a href="${DISCORD_INVITE_URL}" style="${EMAIL_BUTTON_STYLE}">Join Discord</a>
+                </p>
+                <p style="margin:0 0 18px;">
+                  <a href="${WHATSAPP_INVITE_URL}" style="${EMAIL_BUTTON_STYLE}">Join WhatsApp</a>
                 </p>
                 <p style="margin:0;font-size:13px;color:#64748b;">
                   &mdash; HackShield Team, IIT Patna
