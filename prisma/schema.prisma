@@ -192,3 +192,37 @@ model AdminUser {
 
   @@map("admin_users")
 }
+
+model FlagshipWriteup {
+  teamId      Int      @id @map("team_id")
+  teamName    String   @map("team_name")
+  filename    String
+  size        Int
+  submittedAt DateTime @default(now()) @map("submitted_at")
+
+  @@map("flagship_writeups")
+}
+
+model FlagshipWriteupUpload {
+  id         String                 @id @default(uuid()) @db.Uuid
+  teamId     Int                    @unique @map("team_id")
+  teamName   String                 @map("team_name")
+  filename   String
+  size       Int
+  expiresAt  DateTime               @map("expires_at")
+  forwarding Boolean                @default(false)
+  chunks     FlagshipWriteupChunk[]
+
+  @@index([expiresAt])
+  @@map("flagship_writeup_uploads")
+}
+
+model FlagshipWriteupChunk {
+  uploadId String                @map("upload_id") @db.Uuid
+  part     Int
+  data     Bytes
+  upload   FlagshipWriteupUpload @relation(fields: [uploadId], references: [id], onDelete: Cascade)
+
+  @@id([uploadId, part])
+  @@map("flagship_writeup_chunks")
+}

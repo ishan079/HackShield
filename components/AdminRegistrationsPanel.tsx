@@ -43,7 +43,7 @@ interface AdminUserRow {
   updatedAt: string
 }
 
-type EventTab = 'flagship' | 'mini' | 'admins'
+type EventTab = 'flagship' | 'mini' | 'writeups' | 'admins'
 type ProvisionFilter = 'all' | 'emailed' | 'pending' | 'needs_review'
 
 function formatDateTime(iso: string | null): string {
@@ -846,7 +846,7 @@ export default function AdminRegistrationsPanel({
                 <RefreshCw size={15} />
                 {loadingData ? 'Refreshing...' : 'Refresh'}
               </button>
-              {activeTab !== 'admins' && (
+              {(activeTab === 'flagship' || activeTab === 'mini') && (
                 <button
                   type="button"
                   className="hs-admin-btn"
@@ -1011,6 +1011,17 @@ export default function AdminRegistrationsPanel({
                 Mini-Sprints
                 <span className="hs-admin-count-pill">{data?.stats.miniSprints.total ?? 0}</span>
               </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'writeups'}
+                className="hs-admin-tab"
+                data-active={activeTab === 'writeups'}
+                onClick={() => setActiveTab('writeups')}
+              >
+                Write-ups
+                <span className="hs-admin-count-pill">{data?.writeups.submitted ?? 0}</span>
+              </button>
               {user.role === 'OWNER' && (
                 <button
                   type="button"
@@ -1161,6 +1172,8 @@ export default function AdminRegistrationsPanel({
                   )}
                 </div>
               </div>
+            ) : activeTab === 'writeups' ? (
+              data && <WriteupStatusPanel writeups={data.writeups} />
             ) : (
               data && (
                 <>
@@ -1293,6 +1306,32 @@ export default function AdminRegistrationsPanel({
         </div>
       </section>
     </main>
+  )
+}
+
+function WriteupStatusPanel({ writeups }: { writeups: AdminRegistrationsPayload['writeups'] }) {
+  return (
+    <>
+      <div className="hs-admin-stats">
+        <div className="hs-admin-stat-card">
+          <span className="hs-admin-stat-label">Total Write-ups Submitted</span>
+          <span className="hs-admin-stat-value" style={{ color: 'var(--color-green)' }}>{writeups.submitted}</span>
+        </div>
+      </div>
+      {writeups.teams.length === 0 && <p>No CTFd teams have been synced yet.</p>}
+      <ul className="hs-admin-cards" style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid' }}>
+        {writeups.teams.map((team) => (
+          <li key={team.id} className="hs-admin-card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+              <span style={{ fontWeight: 700, overflowWrap: 'anywhere' }}>{team.name}</span>
+              <span className={`hs-admin-badge hs-admin-badge-${team.submitted ? 'green' : 'neutral'}`}>
+                {team.submitted ? 'Submitted' : 'Not submitted'}
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }
 

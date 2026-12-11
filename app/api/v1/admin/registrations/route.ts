@@ -42,9 +42,16 @@ export interface AdminMiniSprintRegistrationItem {
   registeredAt: string
 }
 
+export interface AdminWriteupTeam {
+  id: number
+  name: string
+  submitted: boolean
+}
+
 export interface AdminRegistrationsPayload {
   flagship: AdminFlagshipRegistrationItem[]
   miniSprints: AdminMiniSprintRegistrationItem[]
+  writeups: { teams: AdminWriteupTeam[]; submitted: number }
   stats: {
     flagship: {
       total: number
@@ -79,7 +86,7 @@ export async function GET(request: Request): Promise<Response> {
 
   try {
     const prisma = getPrisma()
-    const [flagshipRows, miniSprintRows] = await Promise.all([
+    const [flagshipRows, miniSprintRows, teams, submissions] = await Promise.all([
       prisma.flagshipRegistration.findMany({
         orderBy: [{ registeredAt: 'desc' }, { id: 'desc' }],
         select: {
@@ -118,6 +125,8 @@ export async function GET(request: Request): Promise<Response> {
           },
         },
       }),
+      prisma.cTFdTeam.findMany({ select: { id: true, name: true } }),
+      prisma.flagshipWriteup.findMany({ select: { teamId: true, teamName: true } }),
     ])
 
     let emailed = 0
@@ -171,9 +180,16 @@ export async function GET(request: Request): Promise<Response> {
       }
     })
 
+    const submittedTeams = new Map(submissions.map(({ teamId, teamName }) => [teamId, teamName]))
+    const teamNames = new Map(submittedTeams)
+    for (const { id, name } of teams) teamNames.set(id, name)
+    const writeupTeams = Array.from(teamNames, ([id, name]) => ({ id, name, submitted: submittedTeams.has(id) }))
+      .sort((a, b) => a.name.localeCompare(b.name) || a.id - b.id)
+
     const payload: AdminRegistrationsPayload = {
       flagship,
       miniSprints,
+      writeups: { teams: writeupTeams, submitted: submissions.length },
       stats: {
         flagship: {
           total: flagship.length,

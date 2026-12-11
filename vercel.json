@@ -4,6 +4,10 @@
     {
       "path": "/api/v1/internal/pwn-college/sync",
       "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/v1/internal/ctf/flagship/writeups-cleanup",
+      "schedule": "0 1 * * *"
     }
   ]
 }

@@ -21,6 +21,8 @@ interface StoredAdminUser {
 const state = vi.hoisted(() => ({
   flagshipFindMany: vi.fn(),
   miniSprintFindMany: vi.fn(),
+  teamsFindMany: vi.fn(),
+  writeupsFindMany: vi.fn(),
   users: [] as StoredAdminUser[],
 }))
 
@@ -28,6 +30,8 @@ vi.mock('@/lib/prisma', () => ({
   getPrisma: () => ({
     flagshipRegistration: { findMany: state.flagshipFindMany },
     miniSprintRegistration: { findMany: state.miniSprintFindMany },
+    cTFdTeam: { findMany: state.teamsFindMany },
+    flagshipWriteup: { findMany: state.writeupsFindMany },
     adminUser: {
       findFirst: vi.fn(async ({ where }: { where?: { role?: string } }) => {
         if (where?.role) return state.users.find((u) => u.role === where.role) ?? null
@@ -83,6 +87,8 @@ describe('admin setup, auth, password change, user management, and registrations
     resetAdminLoginRateLimitForTests()
     state.flagshipFindMany.mockReset().mockResolvedValue([])
     state.miniSprintFindMany.mockReset().mockResolvedValue([])
+    state.teamsFindMany.mockReset().mockResolvedValue([])
+    state.writeupsFindMany.mockReset().mockResolvedValue([])
     state.users = []
   })
 
@@ -291,6 +297,8 @@ describe('admin setup, auth, password change, user management, and registrations
       },
     ])
 
+    state.teamsFindMany.mockResolvedValue([{ id: 12, name: 'Red Team' }, { id: 13, name: 'Blue Team' }])
+    state.writeupsFindMany.mockResolvedValue([{ teamId: 12, teamName: 'Red Team' }])
     const cookieVal = createAdminSessionCookieValue(owner.id, getAdminSessionSecret())
     const res = await registrationsGet(
       new Request('http://localhost/api/v1/admin/registrations', {
@@ -301,6 +309,13 @@ describe('admin setup, auth, password change, user management, and registrations
     expect(res.status).toBe(200)
     const body = await res.json()
     expect(body.success).toBe(true)
+    expect(body.data.writeups).toEqual({
+      submitted: 1,
+      teams: [
+        { id: 13, name: 'Blue Team', submitted: false },
+        { id: 12, name: 'Red Team', submitted: true },
+      ],
+    })
     expect(body.data.stats.flagship).toEqual({
       total: 1,
       emailed: 1,
