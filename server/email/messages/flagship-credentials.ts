@@ -2,6 +2,9 @@ const CTFD_LOGIN_URL = 'https://hackshield.stciitphybrid.in/ctf/defendthevillage
 const DISCORD_INVITE_URL = 'https://hackshield.stciitphybrid.in/discord'
 const WHATSAPP_INVITE_URL = 'https://hackshield.stciitphybrid.in/ctf/defendthevillage/whatsapp'
 const EMAIL_BUTTON_STYLE = 'display:inline-block;background:#0ea5e9;border-radius:8px;padding:10px 14px;color:#ffffff;font-size:13px;font-weight:700;text-decoration:none;'
+const DISCORD_INVITE_TEXT = 'Join our official Discord debug channel'
+const WHATSAPP_INVITE_TEXT = 'Make sure to join our official WhatsApp group for further updates'
+const TEAM_FORMATION_TEXT = 'Team formation updates will be shared closer to the event.'
 
 function escapeHtml(value: string): string {
   return value
@@ -50,9 +53,9 @@ export function buildFlagshipCredentialsEmail(
     `Your password is temporary: CTFd will ask you to change it after you log in.`,
     `Log in at: ${CTFD_LOGIN_URL}`,
     '',
-    `Join our official Discord debug channel at: ${DISCORD_INVITE_URL}`,
-    `Make sure to join our official WhatsApp group for further updates: ${WHATSAPP_INVITE_URL}`,
-    'Team formation updates will be shared closer to the event.',
+    `${DISCORD_INVITE_TEXT} at: ${DISCORD_INVITE_URL}`,
+    `${WHATSAPP_INVITE_TEXT}: ${WHATSAPP_INVITE_URL}`,
+    TEAM_FORMATION_TEXT,
     '',
     '— Team HackShield, IIT Patna',
   ].join('\n')
@@ -104,11 +107,20 @@ export function buildFlagshipCredentialsEmail(
                 <p style="margin:0 0 18px;">
                   <a href="${CTFD_LOGIN_URL}" style="${EMAIL_BUTTON_STYLE}">Open HackShield CTFd</a>
                 </p>
-                <p style="margin:0 0 12px;">
+                <p style="margin:0 0 8px;font-size:13px;line-height:1.6;color:#cbd5e1;">
+                  ${DISCORD_INVITE_TEXT}.
+                </p>
+                <p style="margin:0 0 18px;">
                   <a href="${DISCORD_INVITE_URL}" style="${EMAIL_BUTTON_STYLE}">Join Discord</a>
+                </p>
+                <p style="margin:0 0 8px;font-size:13px;line-height:1.6;color:#cbd5e1;">
+                  ${WHATSAPP_INVITE_TEXT}.
                 </p>
                 <p style="margin:0 0 18px;">
                   <a href="${WHATSAPP_INVITE_URL}" style="${EMAIL_BUTTON_STYLE}">Join WhatsApp</a>
+                </p>
+                <p style="margin:0 0 18px;font-size:13px;line-height:1.6;color:#cbd5e1;">
+                  ${TEAM_FORMATION_TEXT}
                 </p>
                 <p style="margin:0;font-size:13px;color:#64748b;">
                   &mdash; HackShield Team, IIT Patna

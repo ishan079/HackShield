@@ -70,6 +70,14 @@ describe('mailer and credentials message builder', () => {
     for (const [url] of links) {
       expect(email.text).toContain(url)
     }
+    for (const copy of [
+      'Join our official Discord debug channel',
+      'Make sure to join our official WhatsApp group for further updates',
+      'Team formation updates will be shared closer to the event.',
+    ]) {
+      expect(email.html).toContain(copy)
+      expect(email.text).toContain(copy)
+    }
   })
 
   it('posts the built message via sendEmail and surfaces delivery errors cleanly', async () => {
