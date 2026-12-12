@@ -54,6 +54,8 @@ export const MINI_CTF_SUBJECTS = [
   'BS-MS CSDA',
   'BS AICS',
   'BS-MS AICS',
+  'MS AICS',
+  'MS CSDA',
   'MCA',
   'BBA',
   'BBA-MBA',
